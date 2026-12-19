@@ -151,12 +151,29 @@ La configuración está en `wrangler.jsonc` y `open-next.config.ts`; los assets 
 
    ```sql
    CREATE TABLE IF NOT EXISTS revalidations (
-     tag TEXT PRIMARY KEY,
+     tag TEXT NOT NULL,
      revalidatedAt INTEGER NOT NULL,
-     stale INTEGER NOT NULL,
-     expire INTEGER
+     stale INTEGER,
+     expire INTEGER DEFAULT NULL,
+     UNIQUE(tag) ON CONFLICT REPLACE
    );
    ```
+
+   > Importante: `UNIQUE(tag) ON CONFLICT REPLACE` es obligatorio. El tag cache
+   > de OpenNext hace `INSERT` sin `ON CONFLICT`; con `tag TEXT PRIMARY KEY` a
+   > secas, el segundo `revalidatePath` sobre un tag existente falla y bloquea
+   > toda la revalidación del lote. Si la tabla ya existía con el esquema viejo:
+   >
+   > ```sql
+   > DROP TABLE revalidations;
+   > CREATE TABLE revalidations (
+   >   tag TEXT NOT NULL,
+   >   revalidatedAt INTEGER NOT NULL,
+   >   stale INTEGER,
+   >   expire INTEGER DEFAULT NULL,
+   >   UNIQUE(tag) ON CONFLICT REPLACE
+   > );
+   > ```
 
 3. Copiar el UUID de la base D1 y pegarlo en `wrangler.jsonc`
    (`d1_databases[0].database_id`, ahora es un placeholder de ceros).
