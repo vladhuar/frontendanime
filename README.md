@@ -30,7 +30,10 @@ en **tiempo de build**; el resto se lee en el servidor en tiempo de ejecución.
   (`http://localhost:8080` en local).
 - `NEXT_PUBLIC_API_URL`: URL pública de la API para búsqueda y reportes desde
   el navegador.
-- `NEXT_PUBLIC_SITE_URL`: URL canonical del sitio (metadata, sitemap, robots).
+- `NEXT_PUBLIC_SITE_URL`: URL canonical del sitio (metadata, sitemap, robots y
+  botones de compartir). Si se omite en el build, se usa
+  `https://animwhere.vladimirhuar.workers.dev`. En runtime se puede sobreescribir
+  con `SITE_URL` (definida en `wrangler.jsonc` → `vars`).
 - `INTERNAL_API_TOKEN`: opcional, debe coincidir con el del backend.
 - `NEXT_PUBLIC_TMDB_ENABLED`: opcional (`false` por defecto); solo añade la
   atribución a TMDB en el footer si el backend lo tiene habilitado con licencia.
@@ -198,7 +201,12 @@ ADS_TXT_LINE=<opcional; vacío al lanzar sin anuncios>
 ```
 
 `INTERNAL_API_TOKEN` y `ADMIN_API_TOKEN` deben coincidir con los del backend.
-Los secretos `ADMIN_*` nunca llevan prefijo `NEXT_PUBLIC_`.
+Si no coinciden, el admin muestra «Token de administración inválido» y el
+fallback de `/api/image-proxy` responde 502. Los secretos `ADMIN_*` nunca llevan
+prefijo `NEXT_PUBLIC_`.
+
+`SITE_URL` se define en `wrangler.jsonc` → `vars` (no es secreta) y se lee en
+runtime; debe coincidir con `NEXT_PUBLIC_SITE_URL`.
 
 ### Notas operativas
 
@@ -206,8 +214,9 @@ Los secretos `ADMIN_*` nunca llevan prefijo `NEXT_PUBLIC_`.
   aparece el error `1102` (*Worker exceeded resource limits*), subir a Workers
   Paid ($5/mes); el tamaño del bundle no es problema (~6 MB de 64 MiB).
 - **ISR**: la home y `/crear-tierlist` revalidan cada hora; `/noticias` y
-  `/sitemap.xml` cada 5 minutos. Las revalidaciones por tiempo se encolan en el
-  Durable Object; los `revalidatePath` del admin se registran en D1.
+  `/robots.txt` cada 5 minutos; `/sitemap.xml` cada hora. Las revalidaciones por
+  tiempo se encolan en el Durable Object; los `revalidatePath` del admin se
+  registran en D1.
 - **Publicidad**: al lanzar sin proveedor se usa `NEXT_PUBLIC_AD_PROVIDER=none`.
   Para activar AdSense o un iframe externo, cambiar las `NEXT_PUBLIC_*` de build
   y redeployar (y rellenar `ADS_TXT_LINE`).
