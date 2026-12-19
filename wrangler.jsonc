@@ -22,8 +22,8 @@
   "d1_databases": [
     {
       "binding": "NEXT_TAG_CACHE_D1",
-      // Pega aquí el UUID real de la base D1 "animwhere-tags".
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // UUID real de la base D1 "animwhere-tags" (cuenta de Cloudflare).
+      "database_id": "80bcba9d-032d-4734-beb2-d7ae9b6b308f",
       "database_name": "animwhere-tags",
     },
   ],
