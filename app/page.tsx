@@ -14,7 +14,9 @@ import {
 import AdWrapperLayout from "@/components/layout/AdWrapperLayout";
 import { getPopular } from "@/lib/api";
 
-export const revalidate = 3600;
+// 5 minutos: mantiene los populares al día tras cambios en la disponibilidad
+// LATAM sin depender de una revalidación manual del admin.
+export const revalidate = 300;
 
 const FEATURES = [
   {
@@ -53,7 +55,7 @@ const STEPS = [
 ];
 
 export default async function HomePage() {
-  const items = await getPopular(30, 3600);
+  const items = await getPopular(30, 300);
 
   return (
     <>

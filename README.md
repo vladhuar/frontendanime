@@ -213,10 +213,10 @@ runtime; debe coincidir con `NEXT_PUBLIC_SITE_URL`.
 - **Plan Free de Workers**: 100 000 requests/día y 10 ms de CPU por request. Si
   aparece el error `1102` (*Worker exceeded resource limits*), subir a Workers
   Paid ($5/mes); el tamaño del bundle no es problema (~6 MB de 64 MiB).
-- **ISR**: la home y `/crear-tierlist` revalidan cada hora; `/noticias` y
-  `/robots.txt` cada 5 minutos; `/sitemap.xml` cada hora. Las revalidaciones por
-  tiempo se encolan en el Durable Object; los `revalidatePath` del admin se
-  registran en D1.
+- **ISR**: la home revalida cada 5 minutos; `/crear-tierlist` cada hora;
+  `/noticias` y `/robots.txt` cada 5 minutos; `/sitemap.xml` cada hora. Las
+  revalidaciones por tiempo se encolan en el Durable Object; los
+  `revalidatePath` del admin se registran en D1.
 - **Publicidad**: al lanzar sin proveedor se usa `NEXT_PUBLIC_AD_PROVIDER=none`.
   Para activar AdSense o un iframe externo, cambiar las `NEXT_PUBLIC_*` de build
   y redeployar (y rellenar `ADS_TXT_LINE`).
