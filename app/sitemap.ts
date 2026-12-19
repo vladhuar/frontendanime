@@ -30,7 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.85,
     },
     {
-      url: `${base}/top-3x3`,
+      url: `${base}/top-9`,
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.85,

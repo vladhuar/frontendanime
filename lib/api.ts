@@ -105,7 +105,7 @@ export interface ServerPresetParams {
 }
 
 /**
- * Presets ligeros para el banco inicial del creador de Tier List / Top 3x3.
+ * Presets ligeros para el banco inicial del creador de Tier List / Top 9.
  * Si la API falla, devuelve [] para no romper la página (el cliente igual busca).
  */
 export async function getPresets(

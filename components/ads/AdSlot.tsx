@@ -26,7 +26,7 @@ const IS_DEV = process.env.NODE_ENV === "development";
  * - Carga diferida con IntersectionObserver: el anuncio solo se monta al acercarse al viewport.
  * - Solo carga anuncios si el visitante aceptó las cookies publicitarias.
  * - En desarrollo, sin configuración, muestra un placeholder con las dimensiones exactas.
- * - Nunca debe usarse dentro de los builders de Tier List / Top 3x3: el PNG se exporta
+ * - Nunca debe usarse dentro de los builders de Tier List / Top 9: el PNG se exporta
  *   en canvas nativo (lib/creator-canvas.ts), fuera del DOM.
  */
 export default function AdSlot({ slotId, format, className }: AdSlotProps) {

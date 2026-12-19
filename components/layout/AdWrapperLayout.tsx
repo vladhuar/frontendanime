@@ -20,7 +20,7 @@ interface AdWrapperLayoutProps {
  *
  * En producción, si no hay anuncios configurados, no se reservan columnas
  * vacías. Los anuncios viven fuera del árbol de los builders de Tier List y
- * Top 3x3 para que la exportación PNG (canvas nativo) salga siempre limpia.
+ * Top 9 para que la exportación PNG (canvas nativo) salga siempre limpia.
  */
 export default function AdWrapperLayout({
   children,

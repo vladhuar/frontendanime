@@ -32,7 +32,7 @@ export interface TierListState {
   rows: TierRow[];
 }
 
-export interface Top3x3State {
+export interface Top9State {
   title: string;
   items: Array<CreatorAnime | null>;
 }
@@ -79,7 +79,7 @@ function loadOne(cover: string): Promise<HTMLImageElement | null> {
     img.crossOrigin = "anonymous";
     img.decoding = "async";
 
-    const timer = setTimeout(() => resolve(null), 10_000);
+    const timer = setTimeout(() => resolve(null), 15_000);
     img.onload = () => {
       clearTimeout(timer);
       resolve(img.naturalWidth > 0 ? img : null);
@@ -415,11 +415,11 @@ export async function renderTierList(
 }
 
 // --------------------------------------------------------------------------
-// Top 3x3
+// Top 9 (cuadrícula 3×3)
 // --------------------------------------------------------------------------
 
-export async function renderTop3x3(
-  state: Top3x3State,
+export async function renderTop9(
+  state: Top9State,
   format: ExportFormat = "square",
 ): Promise<Blob> {
   await waitForFonts();

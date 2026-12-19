@@ -63,7 +63,8 @@ en **tiempo de build**; el resto se lee en el servidor en tiempo de ejecución.
 | `/donde-ver/[slug]` | ISR (`revalidate = 3600`) | Ficha del anime, disponibilidad confirmada en Latinoamérica, enlaces oficiales globales, sinopsis (`synopsis_es` o fallback), reporte de doblaje, JSON-LD |
 | `/crear` | estática | Hub de herramientas de creación |
 | `/crear-tierlist` | ISR (`revalidate = 3600`) | Creador de Tier Lists con exportación PNG en canvas nativo |
-| `/top-3x3` | estática | Generador de Top 3x3 con exportación PNG en canvas nativo |
+| `/top-9` | estática | Generador de Top 9 (cuadrícula 3×3) con exportación PNG en canvas nativo y botones para compartir en TikTok, WhatsApp, Facebook, X, Telegram y Reddit |
+| `/top-3x3` | redirección 308 | URL antigua de la herramienta; redirige permanentemente a `/top-9` |
 | `/noticias` | ISR (`revalidate = 300`) | Listado de noticias publicadas |
 | `/noticias/[slug]` | ISR (`revalidate = 300`) | Detalle de noticia con Markdown (`react-markdown`), JSON-LD `NewsArticle` + breadcrumbs, enlace al anime relacionado |
 | `/privacidad`, `/cookies`, `/terminos`, `/contacto` | estáticas | Páginas legales y de contacto |
@@ -73,7 +74,8 @@ en **tiempo de build**; el resto se lee en el servidor en tiempo de ejecución.
 | `/admin/animes`, `/admin/animes/[slug]` | dinámicas | Buscador y editor de ficha, `synopsis_es`, disponibilidad LATAM y enlaces globales |
 | `/admin/noticias`, `/admin/noticias/nueva`, `/admin/noticias/[id]` | dinámicas | CRUD de noticias |
 | `/sitemap.xml` | estática (revalidación 5m) | Inicio, herramientas, `/noticias`, páginas legales, noticias y todas las fichas `/donde-ver/[slug]` |
-| `/robots.txt` | estática | `Allow: /`, `Disallow: /api/` y `/admin`, sitemap |
+| `/robots.txt` | ISR (revalidación 5m) | `Allow: /`, `Disallow: /api/` y `/admin`, sitemap |
+| `/api/image-proxy` | dinámica | Proxy same-origin de portadas de AniList para el canvas; allowlist de hosts y fallback vía `/api/v1/image-proxy` del backend |
 
 El panel `/admin` usa un route group `app/admin/(panel)/layout.tsx` que valida la
 cookie HMAC en el servidor (sin middleware). Las mutaciones son Server Actions en
@@ -114,9 +116,12 @@ Los reportes de doblaje/plataforma no envían país: el backend asigna LATAM.
   pulsar «Aceptar». El footer incluye «Configurar cookies» para cambiar la
   decisión. `AdSenseScript` solo inyecta `adsbygoogle.js` tras el
   consentimiento y cuando el proveedor activo es AdSense.
-- Los `AdSlot` viven fuera del árbol de `TierListBuilder` y `Top3x3Builder`; el
+- Los `AdSlot` viven fuera del árbol de `TierListBuilder` y `Top9Builder`; el
   PNG se exporta en canvas nativo (`lib/creator-canvas.ts`), nunca capturando el
   DOM, así que la imagen sale sin anuncios.
+- `components/share/ShareButtons.tsx` genera enlaces oficiales de compartir
+  (WhatsApp, Facebook, X, Telegram, Reddit): en TikTok, que no permite publicar
+  desde la web, copia al portapapeles un pie de foto con enlace y hashtags.
 - Páginas legales: `/privacidad`, `/cookies`, `/terminos` y `/contacto`, con
   enlaces en el footer, el aviso de cookies y el sitemap.
 

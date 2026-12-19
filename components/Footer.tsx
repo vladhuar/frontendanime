@@ -69,8 +69,8 @@ export default function Footer() {
               </Link>
             </li>
             <li>
-              <Link href="/top-3x3" className="transition-colors hover:text-brand-300">
-                Generador de Top 3x3
+              <Link href="/top-9" className="transition-colors hover:text-brand-300">
+                Generador de Top 9
               </Link>
             </li>
           </ul>

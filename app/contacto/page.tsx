@@ -70,7 +70,7 @@ export default function ContactoPage() {
             </li>
             <li>
               <strong>Sugerencias y herramientas:</strong> ideas para el buscador, Tier List, Top
-              3x3 o nuevas funciones.
+              9 o nuevas funciones.
             </li>
             <li>
               <strong>Prensa, colaboraciones o publicidad:</strong> cuéntanos quién eres y qué

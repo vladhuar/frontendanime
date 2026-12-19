@@ -183,7 +183,7 @@ export default async function HomePage() {
                 Herramientas gratis
               </p>
               <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                Crea tu Tier List o tu Top 3x3 de Anime
+                Crea tu Tier List o tu Top 9 de Anime
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-white/55 sm:text-base">
                 Arma tu ranking con portadas reales, personaliza filas y título, y descárgalo en
@@ -223,7 +223,7 @@ export default async function HomePage() {
             </Link>
 
             <Link
-              href="/top-3x3"
+              href="/top-9"
               className="surface group flex items-start gap-4 rounded-3xl p-5 transition hover:border-grape-400/40 hover:bg-white/[0.05] sm:p-6"
             >
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-grape-400/25 bg-grape-500/10 text-grape-300">
@@ -231,14 +231,14 @@ export default async function HomePage() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-display text-lg font-bold text-white">
-                  Generador de Top 3x3 de Anime
+                  Generador de Top 9 de Anime
                 </span>
                 <span className="mt-1 block text-sm leading-relaxed text-white/55">
-                  Elige tus 9 animes favoritos en una cuadrícula 3x3 con portadas y descarga tu Top
-                  3x3 listo para redes.
+                  Elige tus 9 animes favoritos en una cuadrícula 3×3 con portadas y descarga tu Top
+                  9 listo para TikTok, WhatsApp y Facebook.
                 </span>
                 <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-grape-300">
-                  Crear mi Top 3x3
+                  Crear mi Top 9
                   <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
                 </span>
               </span>

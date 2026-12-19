@@ -6,16 +6,18 @@ import AdWrapperLayout from "@/components/layout/AdWrapperLayout";
 import { SITE_NAME, getSiteUrl } from "@/lib/site";
 
 const PAGE_PATH = "/crear";
-const TITLE = "Creador de Tier Lists y Top 3x3 de Anime";
+const TITLE = "Creador de Tier Lists y Top 9 de Anime";
 const DESCRIPTION =
-  "Herramientas gratis para fans del anime: crea tu tier list de anime o tu Top 3x3 con portadas y descarga la imagen en 1:1 o 9:16. Sin registro.";
+  "Herramientas gratis para fans del anime: crea tu tier list de anime o tu Top 9 en una cuadrícula 3x3 con portadas y descarga la imagen en 1:1 o 9:16 para TikTok, WhatsApp y Facebook. Sin registro.";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   keywords: [
     "crear tier list de anime online gratis",
-    "generador de top 3x3 anime",
+    "generador de top 9 anime",
+    "top 9 anime",
+    "top 3x3 anime",
     "creador de contenido anime",
     "herramientas para fans del anime",
   ],
@@ -50,12 +52,12 @@ const TOOLS = [
     cta: "Crear mi Tier List",
   },
   {
-    href: "/top-3x3",
+    href: "/top-9",
     icon: GridIcon,
     accent: "border-grape-400/25 bg-grape-500/10 text-grape-300",
-    title: "Generador de Top 3x3 de Anime",
-    text: "Elige tus 9 animes favoritos en una cuadrícula 3x3 con portadas y descarga tu Top 3x3 listo para redes.",
-    cta: "Crear mi Top 3x3",
+    title: "Generador de Top 9 de Anime",
+    text: "Elige tus 9 animes favoritos en una cuadrícula 3×3 con portadas y descarga tu Top 9 en 1:1 o 9:16 listo para TikTok, WhatsApp y Facebook.",
+    cta: "Crear mi Top 9",
   },
 ];
 
@@ -109,7 +111,7 @@ export default function CrearHubPage() {
 
             <h1 className="mt-4 text-balance font-display text-3xl font-extrabold leading-[1.07] tracking-tight text-white sm:text-4xl lg:text-5xl">
               Crea tu <span className="text-gradient">Tier List</span> o tu{" "}
-              <span className="text-gradient">Top 3x3</span> de Anime
+              <span className="text-gradient">Top 9</span> de Anime
             </h1>
 
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/60 sm:text-base">

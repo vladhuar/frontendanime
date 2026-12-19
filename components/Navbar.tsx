@@ -23,10 +23,10 @@ export default function Navbar() {
               Tier List
             </Link>
             <Link
-              href="/top-3x3"
+              href="/top-9"
               className="rounded-lg px-3 py-2 text-sm font-medium text-white/70 transition-colors hover:bg-white/[0.06] hover:text-white"
             >
-              Top 3x3
+              Top 9
             </Link>
             <Link
               href="/noticias"

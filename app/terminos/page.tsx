@@ -86,9 +86,9 @@ export default function TerminosPage() {
         </section>
 
         <section>
-          <h2>3. Herramientas de creación (Tier List y Top 3x3)</h2>
+          <h2>3. Herramientas de creación (Tier List y Top 9)</h2>
           <p>
-            Las herramientas de creación de Tier Lists y Top 3x3 se ejecutan en tu navegador. Las
+            Las herramientas de creación de Tier Lists y Top 9 se ejecutan en tu navegador. Las
             imágenes se dibujan con canvas nativo y pueden incluir la marca de agua de {SITE_NAME}.
             No subas ni publiques contenido que infrinja derechos de terceros. Puedes compartir las
             imágenes generadas en tus redes, pero no adquieres derecho alguno sobre las portadas,

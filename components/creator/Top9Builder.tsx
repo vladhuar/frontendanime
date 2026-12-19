@@ -7,7 +7,7 @@ import AnimeSearchPicker, { type PickerAnime } from "@/components/creator/AnimeS
 import ExportControls from "@/components/creator/ExportControls";
 import { GridIcon, PlusIcon, SearchIcon, XIcon } from "@/components/icons";
 import {
-  renderTop3x3,
+  renderTop9,
   type CreatorAnime,
   type ExportFormat,
 } from "@/lib/creator-canvas";
@@ -20,7 +20,7 @@ function emptyGrid(): Array<CreatorAnime | null> {
   return Array.from({ length: CELLS }, () => null);
 }
 
-export default function Top3x3Builder() {
+export default function Top9Builder() {
   const [title, setTitle] = useState(DEFAULT_TITLE);
   const [items, setItems] = useState<Array<CreatorAnime | null>>(emptyGrid);
   const [pickerIndex, setPickerIndex] = useState<number | null>(null);
@@ -55,10 +55,10 @@ export default function Top3x3Builder() {
     });
   };
 
-  const render = (format: ExportFormat) => renderTop3x3({ title, items }, format);
+  const render = (format: ExportFormat) => renderTop9({ title, items }, format);
 
   const fileName = (format: ExportFormat) =>
-    `animwhere-top-3x3-${format === "square" ? "1x1" : "9x16"}.png`;
+    `animwhere-top-9-${format === "square" ? "1x1" : "9x16"}.png`;
 
   const editing = pickerIndex !== null ? items[pickerIndex] : null;
 
@@ -69,13 +69,13 @@ export default function Top3x3Builder() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 flex-1">
             <label
-              htmlFor="top3x3-title"
+              htmlFor="top9-title"
               className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-300"
             >
-              Título de tu Top 3x3
+              Título de tu Top 9
             </label>
             <input
-              id="top3x3-title"
+              id="top9-title"
               type="text"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
@@ -104,14 +104,14 @@ export default function Top3x3Builder() {
         </p>
       </div>
 
-      {/* Tablero 3x3 */}
-      <section aria-label="Tablero Top 3x3" className="surface rounded-3xl p-3 sm:p-5">
+      {/* Tablero 3×3 (9 animes) */}
+      <section aria-label="Tablero Top 9" className="surface rounded-3xl p-3 sm:p-5">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 pb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-white/35">
           <span className="inline-flex items-center gap-1.5">
             <GridIcon className="h-3.5 w-3.5 text-brand-300" />
-            Tu Top 3x3
+            Tu Top 9
           </span>
-          <span>Formato 9:16 y 1:1 listos para exportar</span>
+          <span>Cuadrícula 3×3 · Formatos 1:1 y 9:16</span>
         </div>
 
         <div className="mx-auto grid max-w-2xl grid-cols-3 gap-2 sm:gap-3">
@@ -191,7 +191,7 @@ export default function Top3x3Builder() {
       <ExportControls
         render={render}
         fileName={fileName}
-        shareText={`Mira mi Top 3x3 de anime: "${title || "Mis 9 Animes Favoritos"}" — creado en Animwhere`}
+        shareText={`Mira mi Top 9 de anime: "${title || "Mis 9 Animes Favoritos"}" — creado en Animwhere #anime #top9`}
         disabled={filledCount === 0}
       />
 
