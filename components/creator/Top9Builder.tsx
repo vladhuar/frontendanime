@@ -123,7 +123,7 @@ export default function Top9Builder() {
                   key={index}
                   type="button"
                   onClick={() => setPickerIndex(index)}
-                  aria-label={`Casilla ${position} vacía. Añadir anime.`}
+                  aria-label={`${position} Buscar. Casilla vacía, añadir anime.`}
                   className="group relative flex aspect-[2/3] w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/12 bg-ink-950/40 text-white/30 transition hover:border-brand-400/50 hover:bg-brand-500/[0.07] hover:text-brand-200 active:scale-[0.98]"
                 >
                   <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] transition group-hover:border-brand-400/40 group-hover:bg-brand-500/10">
@@ -148,7 +148,7 @@ export default function Top9Builder() {
                 <button
                   type="button"
                   onClick={() => setPickerIndex(index)}
-                  aria-label={`Casilla ${position}: ${item.title}. Toca para reemplazar.`}
+                  aria-label={`${position} ${item.title}. Casilla ${position}, toca para reemplazar.`}
                   title={`${item.title} — toca para reemplazar`}
                   className="absolute inset-0 block h-full w-full text-left"
                 >
