@@ -12,6 +12,11 @@ import { SITE_NAME, getSiteUrl } from "@/lib/site";
 export const revalidate = 300;
 export const dynamicParams = true;
 
+// [] + dynamicParams habilitan ISR bajo demanda para las noticias.
+export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
+  return [];
+}
+
 interface PageProps {
   params: Promise<{ slug: string }>;
 }

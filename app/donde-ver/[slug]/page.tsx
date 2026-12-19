@@ -27,6 +27,13 @@ const REGION_NAME = "Latinoamérica";
 export const revalidate = 3600;
 export const dynamicParams = true;
 
+// Devuelve [] para habilitar ISR bajo demanda: las fichas se generan y guardan
+// en la caché R2 la primera vez que se visitan (y luego revalidan por tiempo o
+// por revalidatePath del admin).
+export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
+  return [];
+}
+
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
