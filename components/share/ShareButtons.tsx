@@ -219,7 +219,6 @@ export default function ShareButtons({
         <button
           type="button"
           onClick={() => copyText("caption", messageWithLink)}
-          aria-label="Copiar texto con enlace y hashtags para TikTok"
           className={cn(
             chipBase,
             "border-fuchsia-400/30 bg-gradient-to-r from-cyan-500/10 to-fuchsia-500/15 text-white/85 hover:border-fuchsia-300/60 hover:from-cyan-500/15 hover:to-fuchsia-500/25",
@@ -227,6 +226,7 @@ export default function ShareButtons({
         >
           {copied === "caption" ? <CheckIcon className="h-4 w-4 shrink-0" /> : <TikTokIcon />}
           {copied === "caption" ? "¡Texto copiado!" : "Copiar texto para TikTok"}
+          <span className="sr-only"> con enlace y hashtags</span>
         </button>
 
         {canNativeShare && (
