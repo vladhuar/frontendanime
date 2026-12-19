@@ -1,0 +1,252 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  --color-ink-950: #06050b;
+  --color-ink-900: #0b0a13;
+  --color-ink-850: #100e1a;
+  --color-ink-800: #151221;
+  --color-ink-700: #1e192f;
+  --color-ink-600: #2a2440;
+
+  --color-brand-100: #ffe9dc;
+  --color-brand-200: #ffd0b8;
+  --color-brand-300: #ffb088;
+  --color-brand-400: #ff9560;
+  --color-brand-500: #ff7a45;
+  --color-brand-600: #f25f2b;
+  --color-brand-700: #c9481e;
+
+  --color-grape-300: #c4b5fd;
+  --color-grape-400: #a78bfa;
+  --color-grape-500: #8b5cf6;
+  --color-grape-600: #7c3aed;
+
+  --shadow-glow: 0 0 0 1px rgba(255, 122, 69, 0.25), 0 18px 50px -18px rgba(255, 122, 69, 0.45);
+  --shadow-card: 0 18px 40px -24px rgba(0, 0, 0, 0.9);
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--color-ink-950);
+  background-image:
+    radial-gradient(64rem 36rem at 10% -12%, rgba(255, 122, 69, 0.16), transparent 62%),
+    radial-gradient(52rem 34rem at 92% -6%, rgba(139, 92, 246, 0.18), transparent 60%),
+    radial-gradient(40rem 28rem at 50% 110%, rgba(124, 58, 237, 0.08), transparent 70%);
+  background-attachment: fixed;
+  color: #f5f3ff;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(255, 122, 69, 0.35);
+  color: #fff7f2;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-400);
+  outline-offset: 2px;
+}
+
+/* Scrollbar discreto */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+@layer utilities {
+  .text-gradient {
+    background-image: linear-gradient(92deg, #ffb088 0%, #ff7a45 42%, #c084fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .surface {
+    background-color: color-mix(in oklab, var(--color-ink-800) 82%, transparent);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .animate-fade-up {
+    animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.25s ease-out both;
+  }
+
+  .animate-pop {
+    animation: pop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .skeleton {
+    background: linear-gradient(
+      100deg,
+      rgba(255, 255, 255, 0.04) 20%,
+      rgba(255, 255, 255, 0.1) 40%,
+      rgba(255, 255, 255, 0.04) 60%
+    );
+    background-size: 220% 100%;
+    animation: shimmer 1.5s linear infinite;
+  }
+}
+
+/* Contenido de las páginas legales */
+.legal-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+.legal-prose h2 {
+  margin-bottom: 0.75rem;
+  color: #fff;
+  font-family: var(--font-display), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.legal-prose h3 {
+  margin-top: 1rem;
+  margin-bottom: 0.25rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.legal-prose p {
+  margin-bottom: 0.75rem;
+}
+.legal-prose p:last-child,
+.legal-prose ul:last-child {
+  margin-bottom: 0;
+}
+.legal-prose ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0.5rem 0 0.75rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.legal-prose li::marker {
+  color: var(--color-brand-400);
+}
+.legal-prose a {
+  color: var(--color-brand-300);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal-prose a:hover {
+  color: var(--color-brand-200);
+}
+.legal-prose strong {
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 700;
+}
+.legal-prose a.legal-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  background-image: linear-gradient(to right, var(--color-brand-400), var(--color-brand-600));
+  padding: 0.75rem 1.25rem;
+  color: var(--color-ink-950);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-glow);
+  transition: filter 0.15s ease;
+}
+.legal-prose a.legal-button:hover {
+  color: var(--color-ink-950);
+  filter: brightness(1.06);
+}
+.legal-prose .legal-note {
+  border: 1px solid rgba(255, 122, 69, 0.2);
+  border-radius: 1rem;
+  background: rgba(255, 122, 69, 0.06);
+  padding: 1rem 1.25rem;
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 180% 0;
+  }
+  to {
+    background-position: -40% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-fade-up,
+  .animate-fade-in,
+  .animate-pop,
+  .skeleton {
+    animation: none;
+  }
+}

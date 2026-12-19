@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "animwhere",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-18",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "services": [
+    // Necesario para que R2 y D1 sean accesibles desde el Worker.
+    { "binding": "WORKER_SELF_REFERENCE", "service": "animwhere" },
+  ],
+  // Caché ISR (HTML y datos): bucket R2 "animwhere-isr".
+  "r2_buckets": [
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "animwhere-isr" },
+  ],
+  // Tag cache para revalidatePath del admin: base D1 "animwhere-tags".
+  // Antes del primer deploy hay que crear la tabla `revalidations`
+  // (ver frontend/README.md > Despliegue en Cloudflare Workers).
+  "d1_databases": [
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      // Pega aquí el UUID real de la base D1 "animwhere-tags".
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "animwhere-tags",
+    },
+  ],
+  // Cola de revalidación ISR (Durable Object con SQLite; no se crea a mano).
+  "durable_objects": {
+    "bindings": [
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
+    ],
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] },
+  ],
+  "observability": { "enabled": true },
+}
