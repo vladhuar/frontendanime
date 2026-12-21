@@ -32,8 +32,8 @@ en **tiempo de build**; el resto se lee en el servidor en tiempo de ejecución.
   el navegador.
 - `NEXT_PUBLIC_SITE_URL`: URL canonical del sitio (metadata, sitemap, robots y
   botones de compartir). Si se omite en el build, se usa
-  `https://animwhere.vladimirhuar.workers.dev`. En runtime se puede sobreescribir
-  con `SITE_URL` (definida en `wrangler.jsonc` → `vars`).
+  `https://animwhere.top`. En runtime se puede sobreescribir con `SITE_URL`
+  (definida en `wrangler.jsonc` → `vars`).
 - `INTERNAL_API_TOKEN`: opcional, debe coincidir con el del backend.
 - `NEXT_PUBLIC_TMDB_ENABLED`: opcional (`false` por defecto); solo añade la
   atribución a TMDB en el footer si el backend lo tiene habilitado con licencia.
@@ -63,13 +63,13 @@ en **tiempo de build**; el resto se lee en el servidor en tiempo de ejecución.
 | Ruta | Tipo | Descripción |
 |---|---|---|
 | `/` | estática/ISR | Hero, buscador instantáneo con filtros (`CatalogExplorer`) y sección "Cómo funciona" |
-| `/donde-ver/[slug]` | ISR (`revalidate = 3600`) | Ficha del anime, disponibilidad confirmada en Latinoamérica, enlaces oficiales globales, sinopsis (`synopsis_es` o fallback), reporte de doblaje, JSON-LD |
+| `/donde-ver/[slug]` | ISR (`revalidate = 86400`) | Ficha del anime, disponibilidad confirmada en Latinoamérica, enlaces oficiales globales, sinopsis (`synopsis_es` o fallback), reporte de doblaje, JSON-LD |
 | `/crear` | estática | Hub de herramientas de creación |
 | `/crear-tierlist` | ISR (`revalidate = 3600`) | Creador de Tier Lists con exportación PNG en canvas nativo |
 | `/top-9` | estática | Generador de Top 9 (cuadrícula 3×3) con exportación PNG en canvas nativo y botones para compartir en TikTok, WhatsApp, Facebook, X, Telegram y Reddit |
 | `/top-3x3` | redirección 308 | URL antigua de la herramienta; redirige permanentemente a `/top-9` |
-| `/noticias` | ISR (`revalidate = 300`) | Listado de noticias publicadas |
-| `/noticias/[slug]` | ISR (`revalidate = 300`) | Detalle de noticia con Markdown (`react-markdown`), JSON-LD `NewsArticle` + breadcrumbs, enlace al anime relacionado |
+| `/noticias` | ISR (`revalidate = 86400`) | Listado de noticias publicadas |
+| `/noticias/[slug]` | ISR (`revalidate = 86400`) | Detalle de noticia con Markdown (`react-markdown`), JSON-LD `NewsArticle` + breadcrumbs, enlace al anime relacionado |
 | `/privacidad`, `/cookies`, `/terminos`, `/contacto` | estáticas | Páginas legales y de contacto |
 | `/ads.txt` | dinámica | Vendedores autorizados desde `ADS_TXT_LINE` o derivados de AdSense |
 | `/admin/login` | dinámica | Acceso con contraseña única; `noindex` |
@@ -181,7 +181,8 @@ La configuración está en `wrangler.jsonc` y `open-next.config.ts`; los assets 
    (`Dockerfile` en la raíz, puerto `8080`, health check `GET /api/v1/health`) y
    anotar su URL pública `https://<api>.code.run`. Variables del servicio:
    `APP_ENV=production`, `DATABASE_URL` (pooler de Neon),
-   `DB_STATEMENT_CACHE_CAPACITY=-1`, `DB_MAX_CONNS=5`,
+   `DB_MAX_CONNS=5`, `DB_MIN_CONNS=0`, `DB_MAX_CONN_IDLE_TIME=2m`,
+   `DB_STATEMENT_CACHE_CAPACITY=-1`,
    `TRUSTED_PROXIES=0.0.0.0/0`, `REPORT_IP_SALT`, `INTERNAL_API_TOKEN`,
    `ADMIN_API_TOKEN` y `CORS_ORIGINS` con la URL del Worker.
 5. **Worker**: en el panel de Cloudflare, *Workers & Pages → Create → Workers
@@ -197,7 +198,7 @@ La configuración está en `wrangler.jsonc` y `open-next.config.ts`; los assets 
 ```
 NODE_VERSION=22
 NEXTJS_ENV=production
-NEXT_PUBLIC_SITE_URL=https://animwhere.<subdominio>.workers.dev
+NEXT_PUBLIC_SITE_URL=https://animwhere.top
 NEXT_PUBLIC_API_URL=https://<api>.code.run
 NEXT_PUBLIC_CONTACT_EMAIL=<tu-correo>
 NEXT_PUBLIC_AD_PROVIDER=none
@@ -231,8 +232,9 @@ runtime; debe coincidir con `NEXT_PUBLIC_SITE_URL`.
   aparece el error `1102` (*Worker exceeded resource limits*), subir a Workers
   Paid ($5/mes); el tamaño del bundle no es problema (~6 MB de 64 MiB).
 - **ISR**: la home revalida cada 5 minutos; `/crear-tierlist` cada hora;
-  `/noticias` y `/robots.txt` cada 5 minutos; `/sitemap.xml` cada hora. Las
-  revalidaciones por tiempo se encolan en el Durable Object; los
+  `/donde-ver/[slug]` y `/noticias*` cada 24 horas (el admin fuerza
+  `revalidatePath` al guardar); `/robots.txt` cada 5 minutos; `/sitemap.xml`
+  cada hora. Las revalidaciones por tiempo se encolan en el Durable Object; los
   `revalidatePath` del admin se registran en D1.
 - **Publicidad**: al lanzar sin proveedor se usa `NEXT_PUBLIC_AD_PROVIDER=none`.
   Para activar AdSense o un iframe externo, cambiar las `NEXT_PUBLIC_*` de build

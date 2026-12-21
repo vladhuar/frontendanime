@@ -1,7 +1,6 @@
-// URL pública de producción mientras no haya dominio propio. Se puede
-// sobreescribir con SITE_URL (variable de runtime en wrangler.jsonc) o con
-// NEXT_PUBLIC_SITE_URL (build variable) al conectar un dominio.
-const FALLBACK_SITE_URL = "https://animwhere.vladimirhuar.workers.dev";
+// URL pública de producción. Se puede sobreescribir con SITE_URL (variable de
+// runtime en wrangler.jsonc) o con NEXT_PUBLIC_SITE_URL (build variable).
+const FALLBACK_SITE_URL = "https://animwhere.top";
 
 export const SITE_NAME = "Animwhere";
 

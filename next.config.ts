@@ -4,6 +4,9 @@ import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Las portadas se sirven directamente desde el CDN de AniList o vía
+  // /api/image-proxy (canvas same-origin); no usar el optimizador de Next.
+  images: { unoptimized: true },
 };
 
 export default nextConfig;

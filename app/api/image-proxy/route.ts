@@ -158,7 +158,7 @@ export async function GET(request: NextRequest) {
     headers: {
       "Content-Type": contentType,
       "Content-Length": String(buffer.byteLength),
-      "Cache-Control": "public, max-age=604800, s-maxage=2592000, stale-while-revalidate=86400",
+      "Cache-Control": "public, max-age=604800, s-maxage=604800",
       "X-Content-Type-Options": "nosniff",
       "X-Image-Source": source,
     },

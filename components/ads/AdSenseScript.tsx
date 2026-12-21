@@ -2,15 +2,22 @@
 
 import { useEffect } from "react";
 
-import { getAdSenseClient, isAdSenseActive } from "@/lib/ads";
+import { getAdSenseClient, isAdSenseActive, shouldRenderAdSlot } from "@/lib/ads";
 import { useConsentDecision } from "@/lib/consent";
+import {
+  DESKTOP_MEDIA_QUERY,
+  MOBILE_MEDIA_QUERY,
+  useMediaQuery,
+} from "@/lib/use-media-query";
 
 const SCRIPT_ID = "animwhere-adsense";
 
 /**
  * Carga adsbygoogle.js solo después de que el visitante acepta las cookies
- * publicitarias y solo si el proveedor activo usa AdSense. Con anuncios por
- * iframe (Adsterra, HilltopAds, A-ADS, Monetag...) no se carga nada de Google.
+ * publicitarias, si el proveedor activo usa AdSense y hay un formato configurado
+ * que corresponda al viewport actual (sidebar en xl+, banner en móvil/tablet).
+ * Con anuncios por iframe (Adsterra, HilltopAds, A-ADS, Monetag...) no se carga
+ * nada de Google.
  *
  * Se inyecta a mano (en lugar de <Script>) para poder retirar la etiqueta si el
  * visitante revoca su consentimiento desde «Configurar cookies». Al navegar
@@ -19,7 +26,13 @@ const SCRIPT_ID = "animwhere-adsense";
 export default function AdSenseScript() {
   const consent = useConsentDecision();
   const client = getAdSenseClient();
-  const active = consent === "accepted" && Boolean(client) && isAdSenseActive();
+  const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
+  const isMobile = useMediaQuery(MOBILE_MEDIA_QUERY);
+  const hasSlotForDevice =
+    (isDesktop && shouldRenderAdSlot("vertical-sidebar")) ||
+    (isMobile && shouldRenderAdSlot("horizontal-banner"));
+  const active =
+    consent === "accepted" && Boolean(client) && isAdSenseActive() && hasSlotForDevice;
 
   useEffect(() => {
     if (!active || !client) {

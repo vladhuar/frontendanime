@@ -25,7 +25,7 @@ interface Props {
 }
 
 const MIN_QUERY = 2;
-const DEBOUNCE_MS = 320;
+const DEBOUNCE_MS = 350;
 
 function toPickerAnime(anime: AnimeCard): PickerAnime {
   return {

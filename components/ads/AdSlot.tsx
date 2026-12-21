@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AD_FORMAT_META, resolveAdConfig, type AdFormat } from "@/lib/ads";
 import { useConsentDecision } from "@/lib/consent";
 import { cn } from "@/lib/format";
+import { DESKTOP_MEDIA_QUERY, MOBILE_MEDIA_QUERY, useMediaQuery } from "@/lib/use-media-query";
 
 interface AdSlotProps {
   /** Slot de AdSense. Si se omite se usa NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR o _BANNER. */
@@ -21,10 +22,18 @@ declare global {
 
 const IS_DEV = process.env.NODE_ENV === "development";
 
+const DEVICE_QUERY: Record<AdFormat, string> = {
+  "vertical-sidebar": DESKTOP_MEDIA_QUERY,
+  "horizontal-banner": MOBILE_MEDIA_QUERY,
+};
+
 /**
  * Contenedor de anuncio con tamaño reservado (cero CLS).
  * - Carga diferida con IntersectionObserver: el anuncio solo se monta al acercarse al viewport.
  * - Solo carga anuncios si el visitante aceptó las cookies publicitarias.
+ * - Solo monta el anuncio en el dispositivo que corresponde al formato (sidebar
+ *   en xl+, banner en móvil/tablet): el contenedor reserva el tamaño, pero el
+ *   <ins>/iframe y adsbygoogle.push no existen en el formato oculto.
  * - En desarrollo, sin configuración, muestra un placeholder con las dimensiones exactas.
  * - Nunca debe usarse dentro de los builders de Tier List / Top 9: el PNG se exporta
  *   en canvas nativo (lib/creator-canvas.ts), fuera del DOM.
@@ -35,13 +44,15 @@ export default function AdSlot({ slotId, format, className }: AdSlotProps) {
   const consent = useConsentDecision();
   const accepted = consent === "accepted";
   const rejected = consent === "rejected";
+  const deviceMatch = useMediaQuery(DEVICE_QUERY[format]);
   const [inView, setInView] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const pushedRef = useRef(false);
 
-  // IntersectionObserver: solo cuando hay un anuncio configurado y consentimiento.
+  // IntersectionObserver: solo cuando hay un anuncio configurado, consentimiento
+  // y el formato corresponde al viewport actual.
   useEffect(() => {
-    if (!config || !accepted) return;
+    if (!config || !accepted || !deviceMatch) return;
     const node = containerRef.current;
     if (!node) return;
     if (typeof IntersectionObserver === "undefined") {
@@ -59,9 +70,9 @@ export default function AdSlot({ slotId, format, className }: AdSlotProps) {
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [config, accepted]);
+  }, [config, accepted, deviceMatch]);
 
-  const showAd = Boolean(config && accepted && inView);
+  const showAd = Boolean(config && accepted && inView && deviceMatch);
 
   // Pide a AdSense que rellene el <ins> montado.
   useEffect(() => {
@@ -74,13 +85,14 @@ export default function AdSlot({ slotId, format, className }: AdSlotProps) {
     }
   }, [showAd, config]);
 
-  // Si se revoca el consentimiento se desmonta el anuncio y se permite recargarlo después.
+  // Si se revoca el consentimiento o cambia a un dispositivo sin este formato,
+  // se desmonta el anuncio y se permite recargarlo después.
   useEffect(() => {
-    if (!accepted) {
+    if (!accepted || !deviceMatch) {
       pushedRef.current = false;
       setInView(false);
     }
-  }, [accepted]);
+  }, [accepted, deviceMatch]);
 
   // En producción sin proveedor configurado no se reserva nada.
   if (!config && !IS_DEV) return null;

@@ -10,7 +10,7 @@
     "API_URL": "https://p01--animes--kdvgxykq2qs6.code.run",
     // URL canonical en runtime (metadata, sitemap, robots, botones de compartir).
     // Cambiar aquí y en NEXT_PUBLIC_SITE_URL al conectar un dominio propio.
-    "SITE_URL": "https://animwhere.vladimirhuar.workers.dev",
+    "SITE_URL": "https://animwhere.top",
   },
   "assets": {
     "directory": ".open-next/assets",

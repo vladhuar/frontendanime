@@ -60,7 +60,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
-  const news = await getNewsSlugs(300);
+  const news = await getNewsSlugs(3600);
   for (const item of news) {
     const parsed = item.updated_at ? new Date(item.updated_at) : null;
     entries.push({

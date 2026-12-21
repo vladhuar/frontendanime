@@ -85,7 +85,7 @@ export async function getPopular(limit = 24, revalidate = 3600): Promise<AnimeCa
 
 export async function getAnimeDetail(
   slug: string,
-  revalidate = 3600,
+  revalidate = 86400,
 ): Promise<AnimeDetail | null> {
   try {
     return await getData<AnimeDetail>(`/animes/${encodeURIComponent(slug)}`, revalidate);
@@ -134,7 +134,7 @@ export async function getSlugs(revalidate = 3600): Promise<SlugEntry[]> {
   }
 }
 
-export async function getNews(limit = 20, revalidate = 300): Promise<NewsItem[]> {
+export async function getNews(limit = 20, revalidate = 86400): Promise<NewsItem[]> {
   try {
     return await getData<NewsItem[]>(`/news?limit=${limit}`, revalidate);
   } catch (err) {
@@ -145,7 +145,7 @@ export async function getNews(limit = 20, revalidate = 300): Promise<NewsItem[]>
 
 export async function getNewsDetail(
   slug: string,
-  revalidate = 300,
+  revalidate = 86400,
 ): Promise<NewsDetail | null> {
   try {
     return await getData<NewsDetail>(`/news/${encodeURIComponent(slug)}`, revalidate);
@@ -157,7 +157,7 @@ export async function getNewsDetail(
   }
 }
 
-export async function getNewsSlugs(revalidate = 300): Promise<NewsSlugEntry[]> {
+export async function getNewsSlugs(revalidate = 86400): Promise<NewsSlugEntry[]> {
   try {
     return await getData<NewsSlugEntry[]>("/news/slugs", revalidate);
   } catch (err) {

@@ -1,8 +1,10 @@
 /**
  * Creator Canvas — renderizado 100% en el navegador con <canvas> nativo.
  *
- * - Las portadas se cargan a través de `/api/image-proxy` (same-origin), así el
- *   canvas nunca queda "tainted" y `toBlob()` funciona en todos los navegadores.
+ * - Las portadas se intentan cargar primero desde el CDN de AniList con
+ *   `crossOrigin="anonymous"`; si el CDN no responde o no da CORS, se cae a
+ *   `/api/image-proxy` (same-origin), así el canvas nunca queda "tainted" y
+ *   `toBlob()` funciona en todos los navegadores.
  * - Exporta PNG 1:1 (1080×1080) y 9:16 (1080×1920).
  * - Marca de agua "Creado en Animwhere".
  * - Sin html-to-image ni foreignObject: dibujo determinista con drawImage.
@@ -38,6 +40,27 @@ export interface Top9State {
 }
 
 const WIDTH = 1080;
+
+/**
+ * Texto legible (claro u oscuro) sobre un color de fondo hex.
+ * Usa la luminancia relativa de WCAG: el punto de corte 0.179 es donde el
+ * contraste con blanco y con negro se iguala. Se comparte con la UI para que
+ * la fila del editor y el PNG exportado usen el mismo color de texto.
+ */
+export function readableTextColor(hex: string): string {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) return "#0b0a13";
+  const value = parseInt(match[1], 16);
+  const channels = [(value >> 16) & 255, (value >> 8) & 255, value & 255].map(
+    (channel) => {
+      const s = channel / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    },
+  );
+  const luminance =
+    0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  return luminance > 0.179 ? "#0b0a13" : "#ffffff";
+}
 const HEIGHT: Record<ExportFormat, number> = { square: 1080, story: 1920 };
 
 const COLORS = {
@@ -65,32 +88,61 @@ const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
 const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
 
+const DIRECT_IMAGE_HOSTS = ["s4.anilist.co", "img.anili.st"];
+
 function proxyURL(cover: string): string {
   if (cover.startsWith("/")) return cover;
   return `/api/image-proxy?url=${encodeURIComponent(cover)}`;
+}
+
+function isDirectCoverUrl(cover: string): boolean {
+  try {
+    const url = new URL(cover);
+    if (url.protocol !== "https:") return false;
+    const host = url.hostname.toLowerCase();
+    return DIRECT_IMAGE_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`));
+  } catch {
+    return false;
+  }
+}
+
+function loadImage(src: string, timeoutMs: number): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.decoding = "async";
+
+    let settled = false;
+    let timer = 0;
+    const finish = (value: HTMLImageElement | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      img.onload = null;
+      img.onerror = null;
+      resolve(value);
+    };
+
+    timer = window.setTimeout(() => finish(null), timeoutMs);
+    img.onload = () => finish(img.naturalWidth > 0 ? img : null);
+    img.onerror = () => finish(null);
+    img.src = src;
+  });
 }
 
 function loadOne(cover: string): Promise<HTMLImageElement | null> {
   const cached = imageCache.get(cover);
   if (cached) return cached;
 
-  const promise = new Promise<HTMLImageElement | null>((resolve) => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.decoding = "async";
-
-    const timer = setTimeout(() => resolve(null), 15_000);
-    img.onload = () => {
-      clearTimeout(timer);
-      resolve(img.naturalWidth > 0 ? img : null);
-    };
-    img.onerror = () => {
-      clearTimeout(timer);
-      resolve(null);
-    };
-
-    img.src = proxyURL(cover);
-  });
+  const promise = (async () => {
+    // 1) Directo al CDN de AniList (con CORS): ahorra Worker requests.
+    if (isDirectCoverUrl(cover)) {
+      const direct = await loadImage(cover, 6_000);
+      if (direct) return direct;
+    }
+    // 2) Fallback same-origin: intenta directo y, si falla, backend Go.
+    return loadImage(proxyURL(cover), 15_000);
+  })();
 
   imageCache.set(cover, promise);
   return promise;
@@ -354,7 +406,8 @@ export async function renderTierList(
     fillRounded(ctx, marginX + 10, y + 10, labelWidth - 10, rowHeight - 20, 14, row.color);
 
     const labelSize = Math.min(44, Math.round((rowHeight - 20) * 0.42));
-    ctx.fillStyle = "#0b0a13";
+    const labelText = readableTextColor(row.color);
+    ctx.fillStyle = labelText;
     ctx.font = DISPLAY_FONT.replace("%s", String(labelSize));
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -368,8 +421,10 @@ export async function renderTierList(
       nameSize -= 1;
       ctx.font = BODY_FONT.replace("%s", String(nameSize));
     }
-    ctx.fillStyle = "rgba(11, 10, 19, 0.72)";
+    ctx.globalAlpha = 0.78;
+    ctx.fillStyle = labelText;
     ctx.fillText(name, marginX + 10 + (labelWidth - 10) / 2, y + rowHeight / 2 + 22);
+    ctx.globalAlpha = 1;
 
     // Portadas
     const coversLeft = marginX + labelWidth + 22;

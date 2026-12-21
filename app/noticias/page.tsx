@@ -6,7 +6,7 @@ import AdWrapperLayout from "@/components/layout/AdWrapperLayout";
 import { getNews } from "@/lib/api";
 import { SITE_NAME, getSiteUrl } from "@/lib/site";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 const TITLE = "Noticias de anime en Latinoamérica";
 const DESCRIPTION =
@@ -38,7 +38,7 @@ function formatDate(iso: string): string {
 }
 
 export default async function NewsListPage() {
-  const items = await getNews(30, 300);
+  const items = await getNews(30, 86400);
   const siteUrl = getSiteUrl();
 
   const breadcrumbLd = {

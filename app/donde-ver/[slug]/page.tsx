@@ -24,7 +24,7 @@ import type { PlatformAvailability } from "@/lib/types";
 
 const REGION_NAME = "Latinoamérica";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 export const dynamicParams = true;
 
 // Devuelve [] para habilitar ISR bajo demanda: las fichas se generan y guardan

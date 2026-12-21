@@ -33,6 +33,7 @@ import {
   type PresetTab,
 } from "@/components/creator/usePresetBank";
 import {
+  readableTextColor,
   renderTierList,
   type CreatorAnime,
   type ExportFormat,
@@ -94,17 +95,6 @@ const TABS: Array<{ id: PresetTab; label: string }> = [
 
 function toCreatorAnime(preset: AnimePreset): CreatorAnime {
   return { slug: preset.slug, title: preset.title, cover: preset.cover_image ?? null };
-}
-
-function textColorFor(hex: string): string {
-  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!match) return "#0b0a13";
-  const value = parseInt(match[1], 16);
-  const r = (value >> 16) & 255;
-  const g = (value >> 8) & 255;
-  const b = value & 255;
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.6 ? "#0b0a13" : "#ffffff";
 }
 
 function normalizeHex(hex: string): string {
@@ -812,7 +802,7 @@ function TierRowView({
           maxLength={3}
           placeholder="S"
           title="Etiqueta corta (máx. 3 caracteres)"
-          style={{ backgroundColor: normalizeHex(row.color), color: textColorFor(row.color) }}
+          style={{ backgroundColor: normalizeHex(row.color), color: readableTextColor(row.color) }}
           className="h-9 w-14 shrink-0 rounded-xl px-1 text-center font-display text-base font-extrabold uppercase outline-none transition focus:ring-2 focus:ring-white/50"
         />
         <label className="sr-only" htmlFor={`row-name-${row.id}`}>

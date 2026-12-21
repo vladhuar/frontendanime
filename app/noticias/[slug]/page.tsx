@@ -9,7 +9,7 @@ import { getNewsDetail } from "@/lib/api";
 import { isHttpUrl, truncate } from "@/lib/format";
 import { SITE_NAME, getSiteUrl } from "@/lib/site";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 export const dynamicParams = true;
 
 // [] + dynamicParams habilitan ISR bajo demanda para las noticias.
