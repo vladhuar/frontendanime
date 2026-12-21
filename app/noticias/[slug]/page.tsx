@@ -5,7 +5,7 @@ import ReactMarkdown from "react-markdown";
 
 import { ArrowLeftIcon, ArrowRightIcon, ExternalLinkIcon, FilmIcon } from "@/components/icons";
 import AdWrapperLayout from "@/components/layout/AdWrapperLayout";
-import { getNewsDetail } from "@/lib/api";
+import { getNews, getNewsDetail } from "@/lib/api";
 import { isHttpUrl, truncate } from "@/lib/format";
 import { SITE_NAME, getSiteUrl } from "@/lib/site";
 
@@ -38,6 +38,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
+  const plainBody = news.body.replace(/\s+/g, " ").trim();
+  // Noticias sin cuerpo suficiente son contenido pobre: no se indexan, pero
+  // mantienen follow para enlazar a la ficha del anime y al resto de noticias.
+  const isIndexable = plainBody.length >= 180;
+
   const description = truncate(news.excerpt || news.body.replace(/[#*_>`\-\[\]()]/g, " "), 158);
   const canonical = `/noticias/${news.slug}`;
   const image = isHttpUrl(news.cover_image) ? news.cover_image : undefined;
@@ -63,7 +68,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       images: image ? [image] : undefined,
     },
-    robots: { index: true, follow: true },
+    robots: { index: isIndexable, follow: true },
   };
 }
 
@@ -83,6 +88,11 @@ export default async function NewsDetailPage({ params }: PageProps) {
   const pageUrl = `${siteUrl}/noticias/${news.slug}`;
   const hasCover = isHttpUrl(news.cover_image);
 
+  const latestNews = await getNews(7, 86400);
+  const moreNews = latestNews
+    .filter((item) => item.slug !== news.slug)
+    .slice(0, 3);
+
   const articleLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
@@ -91,10 +101,21 @@ export default async function NewsDetailPage({ params }: PageProps) {
     image: hasCover ? [news.cover_image] : undefined,
     datePublished: news.published_at,
     dateModified: news.updated_at || news.published_at,
-    inLanguage: "es",
+    inLanguage: "es-LA",
+    url: pageUrl,
+    articleSection: "Noticias de anime",
     mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
     author: { "@type": "Organization", name: SITE_NAME, url: siteUrl },
-    publisher: { "@type": "Organization", name: SITE_NAME, url: siteUrl },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: siteUrl,
+      logo: { "@type": "ImageObject", url: `${siteUrl}/icon.svg` },
+    },
+    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: siteUrl },
+    about: news.anime_title
+      ? { "@type": "TVSeries", name: news.anime_title, url: news.anime_slug ? `${siteUrl}/donde-ver/${news.anime_slug}` : undefined }
+      : undefined,
   };
 
   const breadcrumbLd = {
@@ -239,6 +260,43 @@ export default async function NewsDetailPage({ params }: PageProps) {
             <ArrowRightIcon className="h-4 w-4" />
           </Link>
         </div>
+
+        {moreNews.length > 0 && (
+          <section aria-labelledby="mas-noticias" className="mt-10 border-t border-white/10 pt-8">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2
+                id="mas-noticias"
+                className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl"
+              >
+                Más noticias de anime
+              </h2>
+              <Link
+                href="/noticias"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-300 transition hover:text-brand-200"
+              >
+                Ver todas
+                <ArrowRightIcon className="h-4 w-4" />
+              </Link>
+            </div>
+            <ul className="mt-4 space-y-3">
+              {moreNews.map((item) => (
+                <li key={item.slug}>
+                  <Link
+                    href={`/noticias/${item.slug}`}
+                    className="surface group block rounded-2xl p-4 transition hover:border-brand-400/30 hover:bg-white/[0.05]"
+                  >
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-white/40">
+                      {formatDate(item.published_at)}
+                    </p>
+                    <p className="mt-1 font-display text-sm font-bold leading-snug text-white transition group-hover:text-brand-200 sm:text-base">
+                      {item.title}
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </article>
     </AdWrapperLayout>
   );

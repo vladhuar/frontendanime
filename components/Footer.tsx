@@ -54,6 +54,11 @@ export default function Footer() {
               </Link>
             </li>
             <li>
+              <a href="/rss.xml" className="transition-colors hover:text-brand-300">
+                RSS de noticias
+              </a>
+            </li>
+            <li>
               <Link href="/#como-funciona" className="transition-colors hover:text-brand-300">
                 Cómo funciona
               </Link>

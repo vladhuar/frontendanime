@@ -13,6 +13,7 @@ import {
 } from "@/components/icons";
 import AdWrapperLayout from "@/components/layout/AdWrapperLayout";
 import { getPopular } from "@/lib/api";
+import { getSiteUrl } from "@/lib/site";
 
 // 5 minutos: mantiene los populares al día tras cambios en la disponibilidad
 // LATAM sin depender de una revalidación manual del admin.
@@ -54,11 +55,36 @@ const STEPS = [
   },
 ];
 
+function jsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 export default async function HomePage() {
   const items = await getPopular(30, 300);
+  const siteUrl = getSiteUrl();
+
+  const popularListLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Animes populares para ver online en Latinoamérica",
+    url: `${siteUrl}/`,
+    numberOfItems: items.length,
+    itemListElement: items.map((anime, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: `${siteUrl}/donde-ver/${anime.slug}`,
+      name: anime.title,
+    })),
+  };
 
   return (
     <>
+      {items.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd(popularListLd) }}
+        />
+      )}
       <section className="relative overflow-hidden border-b border-white/[0.06]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <div className="absolute -left-28 -top-28 h-96 w-96 rounded-full bg-brand-500/20 blur-3xl" />

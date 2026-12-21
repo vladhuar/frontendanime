@@ -19,7 +19,7 @@ export default function AnimeCard({ anime, priority = false }: Props) {
   return (
     <Link
       href={`/donde-ver/${anime.slug}`}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-ink-850/85 shadow-card transition duration-300 hover:-translate-y-1 hover:border-brand-400/50 hover:shadow-glow"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-ink-850/85 shadow-card transition-[translate,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-brand-400/25 hover:shadow-card-hover"
     >
       <div className="relative aspect-[2/3] overflow-hidden bg-ink-800">
         {hasCover ? (
@@ -30,7 +30,7 @@ export default function AnimeCard({ anime, priority = false }: Props) {
             loading={priority ? "eager" : "lazy"}
             decoding="async"
             referrerPolicy="no-referrer"
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.06]"
+            className="h-full w-full transform-gpu object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-ink-700 via-ink-800 to-ink-900 p-4 text-center">

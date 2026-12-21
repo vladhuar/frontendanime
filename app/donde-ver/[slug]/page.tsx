@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import AdWrapperLayout from "@/components/layout/AdWrapperLayout";
+import AnimeCard from "@/components/AnimeCard";
 import DubReportModal from "@/components/DubReportModal";
 import PlatformLogo from "@/components/PlatformLogo";
 import SynopsisTranslateButton from "@/components/SynopsisTranslateButton";
@@ -55,20 +56,36 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     .filter((p) => p.scope !== "global")
     .map((p) => p.platform_name);
   const officialNames = platforms.filter((p) => p.scope === "global").map((p) => p.platform_name);
-  const dubPart = anime.has_latam_dub ? "Con doblaje latino disponible. " : "";
+  const synopsisText = (anime.synopsis_es || anime.synopsis || "").trim();
+
+  // Mismo criterio que el sitemap y los flags de la API: una ficha es indexable
+  // si aporta datos útiles (plataformas/enlaces oficiales o sinopsis). Las
+  // fichas pobres quedan fuera del índice pero conservan el seguimiento de
+  // enlaces para repartir autoridad hacia el catálogo.
+  const useful =
+    confirmedNames.length > 0 ||
+    platforms.some((p) => isHttpUrl(p.watch_url)) ||
+    synopsisText.length > 0;
+
+  const dubPart = anime.has_latam_dub ? "Doblaje latino disponible. " : "";
   const platformPart =
     confirmedNames.length > 0
       ? `Disponible en ${confirmedNames.join(", ")} en ${place}.`
       : officialNames.length > 0
         ? `Enlaces oficiales en ${officialNames.join(", ")}; la disponibilidad puede variar por país.`
-        : `Aún sin plataformas confirmadas en ${place}.`;
-
-  const synopsisText = anime.synopsis_es || anime.synopsis || "";
+        : `Aún sin plataformas confirmadas en ${place}. Consulta su estado de emisión y si tiene doblaje latino.`;
   const description =
     truncate(`${dubPart}${platformPart} ${synopsisText}`.trim(), 158) ||
     `Descubre dónde ver ${anime.title} online de forma legal en ${place} y si tiene doblaje latino.`;
 
-  const title = `${anime.title} — dónde ver online en ${place}`;
+  const dubSuffix = anime.has_latam_dub ? " con doblaje latino" : "";
+  const title =
+    confirmedNames.length > 0
+      ? `Dónde ver ${anime.title} online${dubSuffix}`
+      : officialNames.length > 0
+        ? `Dónde ver ${anime.title}: plataformas oficiales`
+        : `¿Dónde ver ${anime.title} en Latinoamérica?`;
+  const ogTitle = `${anime.title} — dónde ver online en ${place}${dubSuffix}`;
   const canonical = `/donde-ver/${anime.slug}`;
   const image = isHttpUrl(anime.cover_image) ? anime.cover_image : undefined;
 
@@ -81,17 +98,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       locale: "es_LA",
       url: canonical,
       siteName: SITE_NAME,
-      title: `${anime.title} — dónde ver en ${place}`,
+      title: ogTitle,
       description,
       images: image ? [{ url: image, alt: `Portada de ${anime.title}` }] : undefined,
     },
     twitter: {
       card: "summary",
-      title: `${anime.title} — dónde ver en ${place}`,
+      title: ogTitle,
       description,
       images: image ? [image] : undefined,
     },
-    robots: { index: true, follow: true },
+    robots: { index: useful, follow: true },
   };
 }
 
@@ -140,19 +157,26 @@ export default async function AnimeDetailPage({ params }: PageProps) {
 
   const siteUrl = getSiteUrl();
   const pageUrl = `${siteUrl}/donde-ver/${anime.slug}`;
+  const related = anime.related ?? [];
+  const synopsisText = (anime.synopsis_es || anime.synopsis || "").trim();
+  const updatedDate = anime.updated_at ? new Date(anime.updated_at) : null;
+  const dateModified =
+    updatedDate && !Number.isNaN(updatedDate.getTime()) ? updatedDate.toISOString() : undefined;
 
   const seriesLd = {
     "@context": "https://schema.org",
     "@type": "TVSeries",
     name: anime.title,
     alternateName: altTitles.length > 0 ? altTitles : undefined,
-    description: anime.synopsis_es || anime.synopsis || undefined,
+    description: synopsisText || undefined,
     image: hasCover ? anime.cover_image : undefined,
     genre: genres.length > 0 ? genres : undefined,
     numberOfEpisodes: anime.episodes ?? undefined,
     datePublished: anime.release_year ? String(anime.release_year) : undefined,
+    dateModified,
     url: pageUrl,
     inLanguage: "ja",
+    publisher: { "@type": "Organization", name: SITE_NAME, url: siteUrl },
   };
 
   const breadcrumbLd = {
@@ -164,6 +188,21 @@ export default async function AnimeDetailPage({ params }: PageProps) {
     ],
   };
 
+  const relatedLd =
+    related.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: `Animes relacionados con ${anime.title}`,
+          itemListElement: related.map((item, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: `${siteUrl}/donde-ver/${item.slug}`,
+            name: item.title,
+          })),
+        }
+      : null;
+
   return (
     <article>
       <script
@@ -174,6 +213,12 @@ export default async function AnimeDetailPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbLd) }}
       />
+      {relatedLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd(relatedLd) }}
+        />
+      )}
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-white/[0.07]">
@@ -634,6 +679,39 @@ export default async function AnimeDetailPage({ params }: PageProps) {
             </div>
           </aside>
         </div>
+
+        {related.length > 0 && (
+          <section
+            aria-labelledby="animes-relacionados"
+            className="mt-12 border-t border-white/[0.07] pt-8"
+          >
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand-300">
+                  Sigue explorando
+                </p>
+                <h2
+                  id="animes-relacionados"
+                  className="mt-1.5 text-balance font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl"
+                >
+                  Animes relacionados con {anime.title}
+                </h2>
+              </div>
+              <Link
+                href="/#explorar"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-300 transition hover:text-brand-200"
+              >
+                Ver más animes
+                <ArrowRightIcon className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+              {related.map((item) => (
+                <AnimeCard key={item.slug} anime={item} />
+              ))}
+            </div>
+          </section>
+        )}
         </div>
       </AdWrapperLayout>
     </article>

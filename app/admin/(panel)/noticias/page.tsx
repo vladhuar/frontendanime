@@ -114,6 +114,7 @@ export default async function AdminNewsListPage({ searchParams }: PageProps) {
                 )}
                 <form action={deleteNewsAction}>
                   <input type="hidden" name="id" value={item.id} />
+                  <input type="hidden" name="slug" value={item.slug} />
                   <SubmitButton variant="danger" pendingText="Eliminando…">
                     Eliminar
                   </SubmitButton>

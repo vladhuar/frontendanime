@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import CookieConsent from "@/components/consent/CookieConsent";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
-import { SITE_NAME, getSiteUrl } from "@/lib/site";
+import { CONTACT_EMAIL, SITE_NAME, getSiteUrl } from "@/lib/site";
 
 import "./globals.css";
 
@@ -23,19 +23,21 @@ const jakarta = Plus_Jakarta_Sans({
 
 const siteUrl = getSiteUrl();
 
+const HOME_TITLE = "Dónde ver anime online con doblaje latino | Animwhere";
 const SITE_DESCRIPTION =
-  "Descubre en qué plataformas oficiales ver anime en Latinoamérica y si tiene doblaje latino. Streaming legal, sin enlaces piratas.";
+  "Descubre dónde ver anime online legal en Latinoamérica: plataformas oficiales como Crunchyroll, Netflix y Prime Video, y qué animes tienen doblaje latino. Sin enlaces piratas.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Animwhere — Dónde ver anime online en Latinoamérica",
+    default: HOME_TITLE,
     template: "%s | Animwhere",
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
     "dónde ver anime",
+    "dónde ver anime online",
     "anime con doblaje latino",
     "anime legal latinoamérica",
     "Crunchyroll Latinoamérica",
@@ -43,18 +45,25 @@ export const metadata: Metadata = {
     "doblaje latino",
     "Animwhere",
   ],
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    types: {
+      "application/rss+xml": [
+        { url: "/rss.xml", title: "Animwhere — Noticias de anime" },
+      ],
+    },
+  },
   openGraph: {
     type: "website",
     locale: "es_LA",
     url: "/",
     siteName: SITE_NAME,
-    title: "Animwhere — Dónde ver anime online en Latinoamérica",
+    title: HOME_TITLE,
     description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary",
-    title: "Animwhere — Dónde ver anime online en Latinoamérica",
+    title: HOME_TITLE,
     description: SITE_DESCRIPTION,
   },
   robots: {
@@ -78,6 +87,37 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const organizationLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": `${siteUrl}/#organization`,
+  name: SITE_NAME,
+  url: siteUrl,
+  logo: {
+    "@type": "ImageObject",
+    url: `${siteUrl}/icon.svg`,
+  },
+  email: CONTACT_EMAIL,
+  description:
+    "Guía de streaming legal para descubrir dónde ver anime online en Latinoamérica y qué títulos tienen doblaje latino.",
+};
+
+const websiteLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${siteUrl}/#website`,
+  name: SITE_NAME,
+  alternateName: "Animwhere — Dónde ver anime en Latinoamérica",
+  url: siteUrl,
+  description: SITE_DESCRIPTION,
+  inLanguage: "es-LA",
+  publisher: { "@id": `${siteUrl}/#organization` },
+};
+
+function jsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es" className={`${inter.variable} ${jakarta.variable}`}>
@@ -88,6 +128,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         >
           Saltar al contenido
         </a>
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd(organizationLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd(websiteLd) }}
+        />
 
         <Navbar />
         <main id="contenido" className="flex-1">

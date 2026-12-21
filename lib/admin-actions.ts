@@ -13,6 +13,7 @@ import {
   requireAdminSession,
 } from "@/lib/admin-auth";
 import type { AdminAnimeDetail, AdminNewsItem } from "@/lib/types";
+import { notifyIndexNow } from "@/lib/indexnow";
 
 function formString(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -38,11 +39,24 @@ function redirectWith(path: string, params: { ok?: string; error?: string }): ne
   redirect(query ? `${path}?${query}` : path);
 }
 
-function revalidateAnime(slug: string) {
+async function revalidateAnime(slug: string) {
   if (slug) {
     revalidatePath(`/donde-ver/${slug}`);
+    revalidatePath("/sitemap/animes.xml");
   }
   revalidatePath("/");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/sitemap/core.xml");
+  await notifyIndexNow(slug ? [`/donde-ver/${slug}`, "/"] : ["/"]);
+}
+
+function revalidateNewsIndexes() {
+  revalidatePath("/");
+  revalidatePath("/noticias");
+  revalidatePath("/rss.xml");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/sitemap/core.xml");
+  revalidatePath("/sitemap/noticias.xml");
 }
 
 // --- Sesión -----------------------------------------------------------------
@@ -88,7 +102,7 @@ export async function approveReportAction(formData: FormData) {
   } catch (err) {
     redirectWith("/admin", { error: adminErrorMessage(err) });
   }
-  revalidateAnime(animeSlug);
+  await revalidateAnime(animeSlug);
   redirectWith("/admin", { ok: "Reporte aprobado y publicado en la ficha." });
 }
 
@@ -137,7 +151,7 @@ export async function updateAnimeAction(formData: FormData) {
   } catch (err) {
     redirectWith(base, { error: adminErrorMessage(err) });
   }
-  revalidateAnime(slug);
+  await revalidateAnime(slug);
   redirectWith(base, { ok: "Ficha actualizada." });
 }
 
@@ -169,7 +183,7 @@ export async function upsertAvailabilityAction(formData: FormData) {
   } catch (err) {
     redirectWith(base, { error: adminErrorMessage(err) });
   }
-  revalidateAnime(slug);
+  await revalidateAnime(slug);
   redirectWith(base, { ok: "Disponibilidad guardada." });
 }
 
@@ -188,7 +202,7 @@ export async function deleteAvailabilityAction(formData: FormData) {
   } catch (err) {
     redirectWith(base, { error: adminErrorMessage(err) });
   }
-  revalidateAnime(slug);
+  await revalidateAnime(slug);
   redirectWith(base, { ok: "Plataforma eliminada." });
 }
 
@@ -209,7 +223,7 @@ export async function upsertLinkAction(formData: FormData) {
   } catch (err) {
     redirectWith(base, { error: adminErrorMessage(err) });
   }
-  revalidateAnime(slug);
+  await revalidateAnime(slug);
   redirectWith(base, { ok: "Enlace guardado." });
 }
 
@@ -228,7 +242,7 @@ export async function deleteLinkAction(formData: FormData) {
   } catch (err) {
     redirectWith(base, { error: adminErrorMessage(err) });
   }
-  revalidateAnime(slug);
+  await revalidateAnime(slug);
   redirectWith(base, { ok: "Enlace eliminado." });
 }
 
@@ -267,18 +281,29 @@ export async function saveNewsAction(formData: FormData) {
     redirectWith(base, { error: adminErrorMessage(err) });
   }
 
-  revalidatePath("/noticias");
+  revalidateNewsIndexes();
   revalidatePath(`/noticias/${saved.slug}`);
   if (oldSlug && oldSlug !== saved.slug) {
     revalidatePath(`/noticias/${oldSlug}`);
   }
-  revalidatePath("/sitemap.xml");
+
+  // IndexNow: avisa a los buscadores compatibles de la noticia publicada y de
+  // la URL antigua si cambió el slug (para que la retiren del índice).
+  const notifyPaths = ["/", "/noticias"];
+  if (saved.is_published) {
+    notifyPaths.push(`/noticias/${saved.slug}`);
+  }
+  if (oldSlug && oldSlug !== saved.slug) {
+    notifyPaths.push(`/noticias/${oldSlug}`);
+  }
+  await notifyIndexNow(notifyPaths);
   redirectWith("/admin/noticias", { ok: "Noticia guardada." });
 }
 
 export async function deleteNewsAction(formData: FormData) {
   await requireAdminSession();
   const id = formString(formData, "id");
+  const slug = formString(formData, "slug");
   if (!id) redirectWith("/admin/noticias", { error: "Falta el id." });
 
   try {
@@ -286,7 +311,10 @@ export async function deleteNewsAction(formData: FormData) {
   } catch (err) {
     redirectWith("/admin/noticias", { error: adminErrorMessage(err) });
   }
-  revalidatePath("/noticias");
-  revalidatePath("/sitemap.xml");
+  revalidateNewsIndexes();
+  if (slug) {
+    revalidatePath(`/noticias/${slug}`);
+  }
+  await notifyIndexNow(slug ? [`/noticias/${slug}`, "/noticias", "/"] : ["/noticias", "/"]);
   redirectWith("/admin/noticias", { ok: "Noticia eliminada." });
 }

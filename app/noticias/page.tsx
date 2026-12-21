@@ -8,9 +8,9 @@ import { SITE_NAME, getSiteUrl } from "@/lib/site";
 
 export const revalidate = 86400;
 
-const TITLE = "Noticias de anime en Latinoamérica";
+const TITLE = "Noticias de anime: estrenos y doblaje latino";
 const DESCRIPTION =
-  "Últimas noticias de anime: estrenos, doblaje latino, plataformas de streaming y estrenos en Crunchyroll, Netflix y más.";
+  "Últimas noticias de anime en Latinoamérica: estrenos, nuevas temporadas, doblaje latino y novedades de Crunchyroll, Netflix y más plataformas.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -50,6 +50,23 @@ export default async function NewsListPage() {
     ],
   };
 
+  const newsListLd =
+    items.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "Últimas noticias de anime en Latinoamérica",
+          url: `${siteUrl}/noticias`,
+          numberOfItems: items.length,
+          itemListElement: items.map((item, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: `${siteUrl}/noticias/${item.slug}`,
+            name: item.title,
+          })),
+        }
+      : null;
+
   return (
     <AdWrapperLayout>
       <div className="w-full py-10 sm:py-14">
@@ -59,6 +76,14 @@ export default async function NewsListPage() {
           __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c"),
         }}
       />
+      {newsListLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(newsListLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
 
       <nav aria-label="Migas de pan" className="mb-6 flex items-center gap-2 text-xs text-white/45">
         <Link href="/" className="transition-colors hover:text-white">
@@ -109,7 +134,7 @@ export default async function NewsListPage() {
                     src={item.cover_image}
                     alt=""
                     referrerPolicy="no-referrer"
-                    className="aspect-[16/9] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                    className="aspect-[16/9] w-full transform-gpu object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
                 ) : (
                   <div className="flex aspect-[16/9] w-full items-center justify-center bg-gradient-to-br from-brand-500/20 via-ink-800 to-grape-600/20">

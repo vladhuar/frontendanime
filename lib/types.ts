@@ -56,6 +56,8 @@ export interface AnimeDetail {
   platforms: PlatformAvailability[];
   has_latam_dub: boolean;
   updated_at: string;
+  /** Animes relacionados por género (o populares como relleno) para enlazado interno. */
+  related?: AnimeCard[];
 }
 
 export interface AnimePreset {
@@ -71,6 +73,10 @@ export interface AnimePreset {
 export interface SlugEntry {
   slug: string;
   updated_at: string;
+  /** Flags de utilidad de la ficha (la API los envía; opcionales por despliegues mixtos). */
+  has_availability?: boolean;
+  has_links?: boolean;
+  has_synopsis?: boolean;
 }
 
 export interface ApiMeta {

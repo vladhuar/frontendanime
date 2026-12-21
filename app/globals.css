@@ -28,6 +28,8 @@
 
   --shadow-glow: 0 0 0 1px rgba(255, 122, 69, 0.25), 0 18px 50px -18px rgba(255, 122, 69, 0.45);
   --shadow-card: 0 18px 40px -24px rgba(0, 0, 0, 0.9);
+  /* Hover de tarjetas: solo resplandor difuso, sin anillo de 1px que parezca una línea. */
+  --shadow-card-hover: 0 22px 44px -22px rgba(255, 122, 69, 0.5), 0 10px 24px -14px rgba(0, 0, 0, 0.85);
 }
 
 html {
