@@ -19,9 +19,9 @@ export default function AnimeCard({ anime, priority = false }: Props) {
   return (
     <Link
       href={`/donde-ver/${anime.slug}`}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-ink-850/85 shadow-card transition-[translate,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-brand-400/25 hover:shadow-card-hover"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-ink-850 shadow-card transition-[translate,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-brand-400/25 hover:shadow-card-hover"
     >
-      <div className="relative aspect-[2/3] overflow-hidden bg-ink-800">
+      <div className="relative isolate aspect-[2/3] overflow-hidden bg-ink-800 [clip-path:inset(0)]">
         {hasCover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -33,7 +33,7 @@ export default function AnimeCard({ anime, priority = false }: Props) {
             fetchPriority={priority ? "high" : "low"}
             decoding="async"
             referrerPolicy="no-referrer"
-            className="h-full w-full transform-gpu object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-ink-700 via-ink-800 to-ink-900 p-4 text-center">
@@ -65,7 +65,7 @@ export default function AnimeCard({ anime, priority = false }: Props) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-2.5 p-3.5">
+      <div className="relative z-10 flex flex-1 flex-col gap-2.5 p-3.5">
         <h3 className="line-clamp-2 font-display text-[0.95rem] font-bold leading-snug text-white transition-colors group-hover:text-brand-200">
           {anime.title}
         </h3>
