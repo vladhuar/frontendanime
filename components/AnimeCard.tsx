@@ -19,9 +19,9 @@ export default function AnimeCard({ anime, priority = false }: Props) {
   return (
     <Link
       href={`/donde-ver/${anime.slug}`}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-ink-850 shadow-card transition-[translate,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-brand-400/25 hover:shadow-card-hover"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-ink-850 shadow-card transition-[border-color,box-shadow] duration-300 ease-out hover:border-brand-400/70 hover:shadow-[0_0_0_1px_rgba(255,122,69,0.45),0_18px_40px_-24px_rgba(0,0,0,0.9)] focus-visible:border-brand-400/70 focus-visible:shadow-[0_0_0_1px_rgba(255,122,69,0.45),0_18px_40px_-24px_rgba(0,0,0,0.9)] focus-visible:outline-none"
     >
-      <div className="relative isolate aspect-[2/3] overflow-hidden bg-ink-800 [clip-path:inset(0)]">
+      <div className="relative isolate aspect-[2/3] overflow-hidden bg-ink-850">
         {hasCover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -33,7 +33,7 @@ export default function AnimeCard({ anime, priority = false }: Props) {
             fetchPriority={priority ? "high" : "low"}
             decoding="async"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 h-full w-full object-cover transition-[filter] duration-500 ease-out group-hover:brightness-110"
+            className="absolute -left-px -top-px h-[calc(100%+2px)] w-[calc(100%+2px)] object-cover transition-[filter] duration-500 ease-out group-hover:brightness-110"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-ink-700 via-ink-800 to-ink-900 p-4 text-center">

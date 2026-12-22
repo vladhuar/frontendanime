@@ -141,7 +141,7 @@ export default async function NewsListPage() {
                 href={`/noticias/${item.slug}`}
                 className="surface group flex h-full flex-col overflow-hidden rounded-3xl transition hover:border-brand-400/40 hover:bg-white/[0.05]"
               >
-                <div className="relative isolate aspect-[16/9] w-full overflow-hidden bg-ink-800 [clip-path:inset(0)]">
+                <div className="relative isolate aspect-[16/9] w-full overflow-hidden bg-ink-800">
                   {item.cover_image ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -153,7 +153,7 @@ export default async function NewsListPage() {
                       fetchPriority={index === 0 ? "high" : "low"}
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="absolute inset-0 h-full w-full object-cover transition-[filter] duration-500 ease-out group-hover:brightness-110"
+                      className="absolute -left-px -top-px h-[calc(100%+2px)] w-[calc(100%+2px)] object-cover transition-[filter] duration-500 ease-out group-hover:brightness-110"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-500/20 via-ink-800 to-grape-600/20">
