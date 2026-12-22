@@ -21,19 +21,14 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const siteUrl = getSiteUrl();
-
-const HOME_TITLE = "Dónde ver anime online con doblaje latino | Animwhere";
-const SITE_DESCRIPTION =
-  "Descubre dónde ver anime online legal en Latinoamérica: plataformas oficiales como Crunchyroll, Netflix y Prime Video, y qué animes tienen doblaje latino. Sin enlaces piratas.";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(getSiteUrl()),
   title: {
-    default: HOME_TITLE,
+    default: "Dónde ver anime online con doblaje latino | Animwhere",
     template: "%s | Animwhere",
   },
-  description: SITE_DESCRIPTION,
+  description:
+    "Descubre dónde ver anime online legal en Latinoamérica: plataformas oficiales como Crunchyroll, Netflix y Prime Video, y qué animes tienen doblaje latino. Sin enlaces piratas.",
   applicationName: SITE_NAME,
   keywords: [
     "dónde ver anime",
@@ -58,13 +53,24 @@ export const metadata: Metadata = {
     locale: "es_LA",
     url: "/",
     siteName: SITE_NAME,
-    title: HOME_TITLE,
-    description: SITE_DESCRIPTION,
+    title: "Dónde ver anime online con doblaje latino | Animwhere",
+    description:
+      "Descubre dónde ver anime online legal en Latinoamérica: plataformas oficiales como Crunchyroll, Netflix y Prime Video, y qué animes tienen doblaje latino. Sin enlaces piratas.",
+    images: [
+      {
+        url: "/favicon.ico",
+        alt: "Animwhere — Dónde ver anime en Latinoamérica",
+        width: 1200,
+        height: 630,
+      },
+    ],
   },
   twitter: {
-    card: "summary",
-    title: HOME_TITLE,
-    description: SITE_DESCRIPTION,
+    card: "summary_large_image",
+    title: "Dónde ver anime online con doblaje latino | Animwhere",
+    description:
+      "Descubre dónde ver anime online legal en Latinoamérica: plataformas oficiales como Crunchyroll, Netflix y Prime Video, y qué animes tienen doblaje latino. Sin enlaces piratas.",
+    images: ["/favicon.ico"],
   },
   robots: {
     index: true,
@@ -86,6 +92,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
 };
+
+const siteUrl = getSiteUrl();
 
 const organizationLd = {
   "@context": "https://schema.org",
@@ -109,7 +117,8 @@ const websiteLd = {
   name: SITE_NAME,
   alternateName: "Animwhere — Dónde ver anime en Latinoamérica",
   url: siteUrl,
-  description: SITE_DESCRIPTION,
+  description:
+    "Guía de streaming legal para descubrir dónde ver anime online en Latinoamérica y qué títulos tienen doblaje latino.",
   inLanguage: "es-LA",
   publisher: { "@id": `${siteUrl}/#organization` },
 };

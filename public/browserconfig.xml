@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<browserconfig xmlns="http://schemas.microsoft.com/Edge/2020/10/browserconfig">
+  <msapplication>
+    <tile>
+      <square150x150logo src="/apple-touch-icon.png"/>
+      <TileColor="#FF9560"/>
+    </tile>
+  </msapplication>
+</browserconfig>
