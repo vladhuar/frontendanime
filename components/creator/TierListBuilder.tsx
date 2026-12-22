@@ -157,10 +157,12 @@ function BankItem({
   anime,
   selected,
   onSelect,
+  onRemove,
 }: {
   anime: CreatorAnime;
   selected: boolean;
   onSelect: () => void;
+  onRemove?: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: `bank:${anime.slug}`,
@@ -168,37 +170,53 @@ function BankItem({
   });
 
   return (
-    <button
-      ref={setNodeRef}
-      type="button"
-      {...attributes}
-      {...listeners}
-      onClick={(event) => {
-        event.stopPropagation();
-        onSelect();
-      }}
-      aria-pressed={selected}
-      aria-label={`${anime.title}. Selecciona y luego toca una fila, o arrástralo.`}
-      title={anime.title}
-      style={{
-        transform: CSS.Translate.toString(transform),
-        opacity: isDragging ? 0.35 : undefined,
-        touchAction: "manipulation",
-      }}
-      className={cn(
-        "group block min-w-0 rounded-xl p-1 text-left transition",
-        selected
-          ? "bg-brand-500/20 ring-2 ring-brand-400"
-          : "hover:bg-white/[0.06] focus-visible:bg-white/[0.06]",
+    <div className="relative min-w-0">
+      <button
+        ref={setNodeRef}
+        type="button"
+        {...attributes}
+        {...listeners}
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelect();
+        }}
+        aria-pressed={selected}
+        aria-label={`${anime.title}. Selecciona y luego toca una fila, o arrástralo.`}
+        title={anime.title}
+        style={{
+          transform: CSS.Translate.toString(transform),
+          opacity: isDragging ? 0.35 : undefined,
+          touchAction: "manipulation",
+        }}
+        className={cn(
+          "group block w-full min-w-0 rounded-xl p-1 text-left transition",
+          selected
+            ? "bg-brand-500/20 ring-2 ring-brand-400"
+            : "hover:bg-white/[0.06] focus-visible:bg-white/[0.06]",
+        )}
+      >
+        <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-lg border border-white/10 bg-ink-800">
+          <AnimeCover src={anime.cover} title={anime.title} alt={`Portada de ${anime.title}`} />
+        </span>
+        <span className="mt-1 block truncate text-[10px] font-semibold leading-tight text-white/70 group-hover:text-white">
+          {anime.title}
+        </span>
+      </button>
+      {onRemove && !isDragging && (
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onRemove();
+          }}
+          aria-label={`Quitar ${anime.title} de mis imágenes`}
+          title="Quitar de mis imágenes"
+          className="absolute right-0 top-0 z-10 grid h-6 w-6 place-items-center rounded-full border border-white/20 bg-ink-900/95 text-white/75 shadow-card transition hover:border-red-400/60 hover:bg-red-500/20 hover:text-red-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
+        >
+          <XIcon className="h-3 w-3" />
+        </button>
       )}
-    >
-      <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-lg border border-white/10 bg-ink-800">
-        <AnimeCover src={anime.cover} title={anime.title} alt={`Portada de ${anime.title}`} />
-      </span>
-      <span className="mt-1 block truncate text-[10px] font-semibold leading-tight text-white/70 group-hover:text-white">
-        {anime.title}
-      </span>
-    </button>
+    </div>
   );
 }
 
@@ -373,6 +391,34 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
     },
     [customItems, presetsAsAnime, rows],
   );
+
+  const customSlugs = useMemo(() => new Set(customItems.map((item) => item.slug)), [customItems]);
+
+  const removeCustomItem = useCallback(
+    (slug: string) => {
+      setCustomItems((prev) => prev.filter((item) => item.slug !== slug));
+      setRows((prev) =>
+        prev.map((row) => ({
+          ...row,
+          items: row.items.filter((item) => item.slug !== slug),
+        })),
+      );
+      setSelection((prev) => (prev && prev.slug === slug ? null : prev));
+    },
+    [setCustomItems, setRows],
+  );
+
+  const clearCustomItems = () => {
+    if (customItems.length === 0) return;
+    setCustomItems([]);
+    setRows((prev) =>
+      prev.map((row) => ({
+        ...row,
+        items: row.items.filter((item) => !customSlugs.has(item.slug)),
+      })),
+    );
+    setSelection((prev) => (prev && customSlugs.has(prev.slug) ? null : prev));
+  };
 
   const placeItem = useCallback(
     (anime: CreatorAnime, targetRowId: string, beforeSlug?: string) => {
@@ -707,6 +753,17 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
                 <SearchIcon className="h-3.5 w-3.5" />
                 Buscar o agregar
               </button>
+              {customItems.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearCustomItems}
+                  title="Elimina las imágenes propias de tu dispositivo, estén en el banco o colocadas en una fila"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-bold text-white/70 transition hover:border-red-400/40 hover:bg-red-500/10 hover:text-red-200"
+                >
+                  <TrashIcon className="h-3.5 w-3.5" />
+                  Vaciar imágenes ({customItems.length})
+                </button>
+              )}
             </div>
           </div>
 
@@ -784,6 +841,8 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
             bank={bank}
             items={bankList}
             selection={selection}
+            customSlugs={customSlugs}
+            onRemoveCustom={removeCustomItem}
             onSelectBankItem={(slug) => toggleSelect({ source: "bank", slug })}
             onReturnSelected={() => {
               if (selection?.source === "row") {
@@ -983,12 +1042,16 @@ function BankDropZone({
   bank,
   items,
   selection,
+  customSlugs,
+  onRemoveCustom,
   onSelectBankItem,
   onReturnSelected,
 }: {
   bank: ReturnType<typeof usePresetBank>;
   items: CreatorAnime[];
   selection: Selection;
+  customSlugs: Set<string>;
+  onRemoveCustom: (slug: string) => void;
   onSelectBankItem: (slug: string) => void;
   onReturnSelected: () => void;
 }) {
@@ -1059,6 +1122,7 @@ function BankDropZone({
               anime={item}
               selected={selection?.source === "bank" && selection.slug === item.slug}
               onSelect={() => onSelectBankItem(item.slug)}
+              onRemove={customSlugs.has(item.slug) ? () => onRemoveCustom(item.slug) : undefined}
             />
           ))}
         </div>
