@@ -139,7 +139,7 @@ export function animeEntries(base: string, slugs: SlugEntry[]): SitemapEntry[] {
 
 export function newsEntries(base: string, news: NewsSlugEntry[]): SitemapEntry[] {
   return news
-    .filter((item) => Boolean(item.slug))
+    .filter((item) => Boolean(item.slug) && item.is_indexable !== false)
     .map((item) => ({
       url: `${base}/noticias/${item.slug}`,
       lastModified:

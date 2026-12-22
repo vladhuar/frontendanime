@@ -6,7 +6,9 @@ import AdWrapperLayout from "@/components/layout/AdWrapperLayout";
 import { getNews } from "@/lib/api";
 import { SITE_NAME, getSiteUrl } from "@/lib/site";
 
-export const revalidate = 86400;
+// El listado es ISR corto: una noticia nueva aparece en minutos aunque falle
+// la revalidación on-demand del panel o se publique directamente en la API.
+export const revalidate = 300;
 
 const TITLE = "Noticias de anime: estrenos y doblaje latino";
 const DESCRIPTION =
@@ -38,7 +40,7 @@ function formatDate(iso: string): string {
 }
 
 export default async function NewsListPage() {
-  const items = await getNews(30, 86400);
+  const items = await getNews(30, 300);
   const siteUrl = getSiteUrl();
 
   const breadcrumbLd = {

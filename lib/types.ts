@@ -120,6 +120,8 @@ export interface NewsSlugEntry {
   slug: string;
   updated_at: string;
   published_at: string;
+  /** La ficha de noticia es indexable (cuerpo suficiente). Opcional por despliegue mixto. */
+  is_indexable?: boolean;
 }
 
 // --- Administración ---------------------------------------------------------
