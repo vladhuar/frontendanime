@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { preload } from "react-dom";
 import ReactMarkdown from "react-markdown";
 
 import { ArrowLeftIcon, ArrowRightIcon, ExternalLinkIcon, FilmIcon } from "@/components/icons";
 import AdWrapperLayout from "@/components/layout/AdWrapperLayout";
+import ShareButtons from "@/components/share/ShareButtons";
 import { getNews, getNewsDetail } from "@/lib/api";
 import { isHttpUrl, truncate } from "@/lib/format";
 import { SITE_NAME, getSiteUrl } from "@/lib/site";
@@ -86,7 +88,16 @@ export default async function NewsDetailPage({ params }: PageProps) {
 
   const siteUrl = getSiteUrl();
   const pageUrl = `${siteUrl}/noticias/${news.slug}`;
-  const hasCover = isHttpUrl(news.cover_image);
+  const coverImage = news.cover_image;
+  const hasCover = isHttpUrl(coverImage);
+
+  if (hasCover && coverImage) {
+    preload(coverImage, {
+      as: "image",
+      fetchPriority: "high",
+      referrerPolicy: "no-referrer",
+    });
+  }
 
   const latestNews = await getNews(7, 86400);
   const moreNews = latestNews
@@ -190,6 +201,11 @@ export default async function NewsDetailPage({ params }: PageProps) {
             <img
               src={news.cover_image}
               alt={`Imagen de portada: ${news.title}`}
+              width={1200}
+              height={675}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="aspect-[16/9] w-full object-cover"
             />
@@ -203,6 +219,32 @@ export default async function NewsDetailPage({ params }: PageProps) {
         <div className="mt-5 space-y-4 text-[15px] leading-relaxed text-white/75 [&_a]:font-semibold [&_a]:text-brand-300 [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-brand-400/50 [&_blockquote]:pl-4 [&_blockquote]:text-white/60 [&_code]:rounded [&_code]:bg-white/10 [&_code]:px-1 [&_code]:py-0.5 [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-extrabold [&_h2]:text-white [&_h3]:mt-6 [&_h3]:font-display [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-white [&_img]:rounded-2xl [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-4 [&_strong]:font-bold [&_strong]:text-white [&_ul]:list-disc [&_ul]:pl-6">
           <ReactMarkdown>{news.body}</ReactMarkdown>
         </div>
+
+        <section
+          aria-labelledby="compartir-noticia"
+          className="surface mt-8 rounded-3xl border-brand-400/15 bg-gradient-to-br from-brand-500/[0.07] via-transparent to-grape-600/[0.09] p-5 sm:p-6"
+        >
+          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand-300">
+            Compartir
+          </p>
+          <h2
+            id="compartir-noticia"
+            className="mt-1.5 font-display text-xl font-extrabold tracking-tight text-white"
+          >
+            Comparte esta noticia de anime
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/55">
+            Envía la noticia por WhatsApp, Facebook, X, Telegram o Reddit, o copia el enlace
+            directo para compartirla donde quieras.
+          </p>
+          <ShareButtons
+            className="mt-4"
+            url={pageUrl}
+            title={`${news.title} | ${SITE_NAME}`}
+            text={truncate(news.excerpt || news.title, 140)}
+            hashtags="#anime #Animwhere"
+          />
+        </section>
 
         {news.anime_slug && (
           <div className="surface mt-8 flex flex-col items-start justify-between gap-4 rounded-3xl border-brand-400/15 bg-gradient-to-r from-brand-500/[0.08] via-transparent to-grape-600/[0.08] p-5 sm:flex-row sm:items-center">

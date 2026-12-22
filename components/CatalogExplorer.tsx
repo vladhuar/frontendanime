@@ -323,7 +323,7 @@ export default function CatalogExplorer({ initialItems }: Props) {
           }`}
         >
           {visible.map((anime, index) => (
-            <AnimeCard key={anime.slug} anime={anime} priority={index < 5} />
+            <AnimeCard key={anime.slug} anime={anime} priority={index < 2} />
           ))}
         </div>
       )}

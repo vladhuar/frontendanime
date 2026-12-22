@@ -27,7 +27,10 @@ export default function AnimeCard({ anime, priority = false }: Props) {
           <img
             src={anime.cover_image}
             alt={`Portada de ${anime.title}`}
+            width={300}
+            height={450}
             loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "low"}
             decoding="async"
             referrerPolicy="no-referrer"
             className="h-full w-full transform-gpu object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"

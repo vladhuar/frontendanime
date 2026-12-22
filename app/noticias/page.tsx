@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { preload } from "react-dom";
 
 import { ArrowRightIcon } from "@/components/icons";
 import AdWrapperLayout from "@/components/layout/AdWrapperLayout";
 import { getNews } from "@/lib/api";
+import { isHttpUrl } from "@/lib/format";
 import { SITE_NAME, getSiteUrl } from "@/lib/site";
 
 // El listado es ISR corto: una noticia nueva aparece en minutos aunque falle
@@ -42,6 +44,15 @@ function formatDate(iso: string): string {
 export default async function NewsListPage() {
   const items = await getNews(30, 300);
   const siteUrl = getSiteUrl();
+  const firstCover = items[0]?.cover_image;
+
+  if (firstCover && isHttpUrl(firstCover)) {
+    preload(firstCover, {
+      as: "image",
+      fetchPriority: "high",
+      referrerPolicy: "no-referrer",
+    });
+  }
 
   const breadcrumbLd = {
     "@context": "https://schema.org",
@@ -124,7 +135,7 @@ export default async function NewsListPage() {
         </div>
       ) : (
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((item) => (
+          {items.map((item, index) => (
             <article key={item.slug}>
               <Link
                 href={`/noticias/${item.slug}`}
@@ -135,6 +146,11 @@ export default async function NewsListPage() {
                   <img
                     src={item.cover_image}
                     alt=""
+                    width={640}
+                    height={360}
+                    loading={index === 0 ? "eager" : "lazy"}
+                    fetchPriority={index === 0 ? "high" : "low"}
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="aspect-[16/9] w-full transform-gpu object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />

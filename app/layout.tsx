@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import { preconnect, prefetchDNS } from "react-dom";
 
 import CookieConsent from "@/components/consent/CookieConsent";
 import Footer from "@/components/Footer";
@@ -128,6 +129,13 @@ function jsonLd(data: unknown): string {
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  // Las portadas de anime se sirven desde el CDN de AniList. Calentamos la
+  // conexión antes de que el navegador descubra las primeras tarjetas.
+  prefetchDNS("https://s4.anilist.co");
+  preconnect("https://s4.anilist.co");
+  prefetchDNS("https://img.anili.st");
+  preconnect("https://img.anili.st");
+
   return (
     <html lang="es" className={`${inter.variable} ${jakarta.variable}`}>
       <body className="flex min-h-screen flex-col font-sans antialiased">

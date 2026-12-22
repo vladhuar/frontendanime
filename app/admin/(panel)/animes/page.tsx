@@ -71,6 +71,10 @@ export default async function AdminAnimesPage({ searchParams }: PageProps) {
                   <img
                     src={item.cover_image}
                     alt=""
+                    width={56}
+                    height={80}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="h-20 w-14 shrink-0 rounded-lg border border-white/10 object-cover"
                   />

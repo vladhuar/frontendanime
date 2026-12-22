@@ -66,6 +66,10 @@ export default async function AdminNewsListPage({ searchParams }: PageProps) {
                   <img
                     src={item.cover_image}
                     alt=""
+                    width={96}
+                    height={64}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="h-16 w-24 shrink-0 rounded-lg border border-white/10 object-cover"
                   />

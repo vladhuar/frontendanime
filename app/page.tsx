@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { preload } from "react-dom";
 
 import CatalogExplorer from "@/components/CatalogExplorer";
 import {
@@ -13,6 +14,7 @@ import {
 } from "@/components/icons";
 import AdWrapperLayout from "@/components/layout/AdWrapperLayout";
 import { getPopular } from "@/lib/api";
+import { isHttpUrl } from "@/lib/format";
 import { getSiteUrl } from "@/lib/site";
 
 // 5 minutos: mantiene los populares al día tras cambios en la disponibilidad
@@ -62,6 +64,17 @@ function jsonLd(data: unknown): string {
 export default async function HomePage() {
   const items = await getPopular(30, 300);
   const siteUrl = getSiteUrl();
+  const firstCover = items[0]?.cover_image;
+
+  // La primera portada es el candidato a LCP en la cuadrícula de populares:
+  // se pide con alta prioridad sin esperar a que el navegador la descubra.
+  if (firstCover && isHttpUrl(firstCover)) {
+    preload(firstCover, {
+      as: "image",
+      fetchPriority: "high",
+      referrerPolicy: "no-referrer",
+    });
+  }
 
   const popularListLd = {
     "@context": "https://schema.org",

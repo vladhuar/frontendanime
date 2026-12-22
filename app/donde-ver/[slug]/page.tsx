@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { preload } from "react-dom";
 
 import AdWrapperLayout from "@/components/layout/AdWrapperLayout";
 import AnimeCard from "@/components/AnimeCard";
@@ -146,8 +147,16 @@ export default async function AnimeDetailPage({ params }: PageProps) {
   // Confirmadas en LATAM (availability) vs enlaces oficiales globales (AniList/Jikan).
   const confirmedPlatforms = platforms.filter((p) => p.scope !== "global");
   const officialLinks = platforms.filter((p) => p.scope === "global");
-  const hasCover = isHttpUrl(anime.cover_image);
+  const coverImage = anime.cover_image;
+  const hasCover = isHttpUrl(coverImage);
   const hasBanner = isHttpUrl(anime.banner_image);
+  if (hasCover && coverImage) {
+    preload(coverImage, {
+      as: "image",
+      fetchPriority: "high",
+      referrerPolicy: "no-referrer",
+    });
+  }
   const year = formatYear(anime.release_year);
   const episodes = formatEpisodes(anime.episodes);
 
@@ -228,6 +237,8 @@ export default async function AnimeDetailPage({ params }: PageProps) {
             src={anime.banner_image}
             alt=""
             aria-hidden="true"
+            fetchPriority="low"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="absolute inset-0 h-full w-full scale-105 object-cover opacity-30"
           />
@@ -263,6 +274,11 @@ export default async function AnimeDetailPage({ params }: PageProps) {
                   <img
                     src={anime.cover_image}
                     alt={`Portada de ${anime.title}`}
+                    width={500}
+                    height={750}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover"
                   />
