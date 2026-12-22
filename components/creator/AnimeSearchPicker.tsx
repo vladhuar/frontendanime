@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AnimeCover from "@/components/creator/AnimeCover";
 import { ImageIcon, SearchIcon, SpinnerIcon, TrashIcon, XIcon } from "@/components/icons";
 import { searchAnimes } from "@/lib/api-client";
+import { newCustomSlug } from "@/lib/creator-file-drop";
 import { CREATOR_IMAGE_ACCEPT, fileToCoverDataUrl } from "@/lib/creator-image";
 import { cn, isHttpUrl } from "@/lib/format";
 import type { AnimeCard } from "@/lib/types";
@@ -40,10 +41,6 @@ function toPickerAnime(anime: AnimeCard): PickerAnime {
     cover_image: anime.cover_image,
     release_year: anime.release_year,
   };
-}
-
-function newCustomSlug(): string {
-  return `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 export default function AnimeSearchPicker({

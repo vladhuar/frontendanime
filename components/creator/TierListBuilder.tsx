@@ -19,6 +19,7 @@ import type { Dispatch, SetStateAction } from "react";
 import {
   ChevronDownIcon,
   LayersIcon,
+  PencilIcon,
   PlusIcon,
   SearchIcon,
   SpinnerIcon,
@@ -28,6 +29,7 @@ import {
 import AnimeCover from "@/components/creator/AnimeCover";
 import AnimeSearchPicker, { type PickerAnime } from "@/components/creator/AnimeSearchPicker";
 import ExportControls from "@/components/creator/ExportControls";
+import RenameTitleDialog from "@/components/creator/RenameTitleDialog";
 import {
   SEASON_OPTIONS,
   usePresetBank,
@@ -40,6 +42,11 @@ import {
   type ExportFormat,
   type TierRow,
 } from "@/lib/creator-canvas";
+import {
+  fileToCreatorAnime,
+  useFileDrop,
+  useFileDropGuard,
+} from "@/lib/creator-file-drop";
 import { usePersistentCreatorState } from "@/lib/creator-storage";
 import { cn } from "@/lib/format";
 import type { AnimePreset } from "@/lib/types";
@@ -94,10 +101,20 @@ interface TierDraft {
   title: string;
   rows: Row[];
   customItems: CreatorAnime[];
+  /** Títulos renombrados localmente (clave = slug). No toca el catálogo. */
+  titleOverrides?: Record<string, string>;
 }
 
 function makeDraft(): TierDraft {
-  return { title: DEFAULT_TITLE, rows: makeDefaultRows(), customItems: [] };
+  return { title: DEFAULT_TITLE, rows: makeDefaultRows(), customItems: [], titleOverrides: {} };
+}
+
+function isTitleOverrides(value: unknown): value is Record<string, string> {
+  if (value === undefined) return true;
+  if (!value || typeof value !== "object") return false;
+  return Object.values(value as Record<string, unknown>).every(
+    (title) => typeof title === "string",
+  );
 }
 
 function isCreatorAnime(value: unknown): value is CreatorAnime {
@@ -131,7 +148,8 @@ function isTierDraft(value: unknown): value is TierDraft {
     Array.isArray(draft.rows) &&
     draft.rows.every(isTierRow) &&
     Array.isArray(draft.customItems) &&
-    draft.customItems.every(isCreatorAnime)
+    draft.customItems.every(isCreatorAnime) &&
+    isTitleOverrides(draft.titleOverrides)
   );
 }
 
@@ -158,11 +176,13 @@ function BankItem({
   selected,
   onSelect,
   onRemove,
+  onRename,
 }: {
   anime: CreatorAnime;
   selected: boolean;
   onSelect: () => void;
   onRemove?: () => void;
+  onRename: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: `bank:${anime.slug}`,
@@ -216,6 +236,20 @@ function BankItem({
           <XIcon className="h-3 w-3" />
         </button>
       )}
+      {!isDragging && (
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onRename();
+          }}
+          aria-label={`Cambiar título de ${anime.title}`}
+          title="Cambiar título"
+          className="absolute left-0 top-0 z-10 grid h-6 w-6 place-items-center rounded-full border border-white/20 bg-ink-900/95 text-white/75 shadow-card transition hover:border-brand-300/60 hover:bg-brand-500/20 hover:text-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
+        >
+          <PencilIcon className="h-3 w-3" />
+        </button>
+      )}
     </div>
   );
 }
@@ -226,12 +260,14 @@ function PlacedTile({
   selected,
   onSelect,
   onRemove,
+  onRename,
 }: {
   anime: CreatorAnime;
   rowId: string;
   selected: boolean;
   onSelect: () => void;
   onRemove: () => void;
+  onRename: () => void;
 }) {
   const drag = useDraggable({
     id: `tile:${rowId}:${anime.slug}`,
@@ -296,6 +332,18 @@ function PlacedTile({
       >
         <XIcon className="h-3 w-3" />
       </button>
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation();
+          onRename();
+        }}
+        aria-label={`Cambiar título de ${anime.title}`}
+        title="Cambiar título"
+        className="absolute -left-1.5 -top-1.5 z-10 grid h-5 w-5 place-items-center rounded-full border border-white/20 bg-ink-900 text-white/70 shadow-card transition hover:border-brand-300/60 hover:text-brand-100"
+      >
+        <PencilIcon className="h-3 w-3" />
+      </button>
     </div>
   );
 }
@@ -315,6 +363,7 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
     isTierDraft,
   );
   const { title, rows, customItems } = draft;
+  const titleOverrides = useMemo(() => draft.titleOverrides ?? {}, [draft.titleOverrides]);
 
   const setTitle: Dispatch<SetStateAction<string>> = useCallback(
     (update) => {
@@ -347,7 +396,13 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
   const [selection, setSelection] = useState<Selection>(null);
   const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
   const [activeDrag, setActiveDrag] = useState<CreatorAnime | null>(null);
+  const [renaming, setRenaming] = useState<{ slug: string; title: string } | null>(null);
+  const [dropBusy, setDropBusy] = useState(false);
+  const [dropMessage, setDropMessage] = useState<{ text: string; error: boolean } | null>(null);
   const draggingRef = useRef(false);
+  const dropBusyRef = useRef(false);
+
+  useFileDropGuard();
 
   const bank = usePresetBank(initialPresets);
   const currentYear = new Date().getFullYear();
@@ -374,10 +429,11 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
     for (const item of [...customItems, ...presetsAsAnime]) {
       if (placedSlugs.has(item.slug) || seen.has(item.slug)) continue;
       seen.add(item.slug);
-      out.push(item);
+      const renamed = titleOverrides[item.slug];
+      out.push(renamed && renamed !== item.title ? { ...item, title: renamed } : item);
     }
     return out;
-  }, [customItems, presetsAsAnime, placedSlugs]);
+  }, [customItems, presetsAsAnime, placedSlugs, titleOverrides]);
 
   const findAnime = useCallback(
     (slug: string): CreatorAnime | null => {
@@ -396,29 +452,103 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
 
   const removeCustomItem = useCallback(
     (slug: string) => {
-      setCustomItems((prev) => prev.filter((item) => item.slug !== slug));
-      setRows((prev) =>
-        prev.map((row) => ({
-          ...row,
-          items: row.items.filter((item) => item.slug !== slug),
-        })),
-      );
+      setDraft((prev) => {
+        const titleOverrides = { ...(prev.titleOverrides ?? {}) };
+        delete titleOverrides[slug];
+        return {
+          ...prev,
+          titleOverrides,
+          customItems: prev.customItems.filter((item) => item.slug !== slug),
+          rows: prev.rows.map((row) => ({
+            ...row,
+            items: row.items.filter((item) => item.slug !== slug),
+          })),
+        };
+      });
       setSelection((prev) => (prev && prev.slug === slug ? null : prev));
     },
-    [setCustomItems, setRows],
+    [setDraft],
   );
 
   const clearCustomItems = () => {
     if (customItems.length === 0) return;
-    setCustomItems([]);
-    setRows((prev) =>
-      prev.map((row) => ({
+    setDraft((prev) => ({
+      ...prev,
+      titleOverrides: Object.fromEntries(
+        Object.entries(prev.titleOverrides ?? {}).filter(
+          ([slug]) => !customSlugs.has(slug),
+        ),
+      ),
+      customItems: [],
+      rows: prev.rows.map((row) => ({
         ...row,
         items: row.items.filter((item) => !customSlugs.has(item.slug)),
       })),
-    );
+    }));
     setSelection((prev) => (prev && customSlugs.has(prev.slug) ? null : prev));
   };
+
+  const renameItem = useCallback(
+    (slug: string, nextTitle: string) => {
+      setDraft((prev) => ({
+        ...prev,
+        titleOverrides: { ...(prev.titleOverrides ?? {}), [slug]: nextTitle },
+        customItems: prev.customItems.map((item) =>
+          item.slug === slug ? { ...item, title: nextTitle } : item,
+        ),
+        rows: prev.rows.map((row) => ({
+          ...row,
+          items: row.items.map((item) =>
+            item.slug === slug ? { ...item, title: nextTitle } : item,
+          ),
+        })),
+      }));
+    },
+    [setDraft],
+  );
+
+  const addDroppedFiles = useCallback(
+    async (files: File[], rowId?: string) => {
+      if (dropBusyRef.current) return;
+      dropBusyRef.current = true;
+      setDropBusy(true);
+      setDropMessage(null);
+
+      const created: CreatorAnime[] = [];
+      let error: string | null = null;
+      for (const file of files) {
+        try {
+          created.push(await fileToCreatorAnime(file));
+        } catch (err) {
+          error = err instanceof Error ? err.message : "No se pudo procesar una imagen.";
+        }
+      }
+
+      if (created.length > 0) {
+        setDraft((prev) => ({
+          ...prev,
+          customItems: [...created, ...prev.customItems],
+          rows: rowId
+            ? prev.rows.map((row) =>
+                row.id === rowId ? { ...row, items: [...row.items, ...created] } : row,
+              )
+            : prev.rows,
+        }));
+        setDropMessage({
+          text: `${created.length} ${
+            created.length === 1 ? "imagen añadida" : "imágenes añadidas"
+          }${rowId ? " a la fila" : " a tus imágenes"}.`,
+          error: Boolean(error),
+        });
+      } else if (error) {
+        setDropMessage({ text: error, error: true });
+      }
+
+      dropBusyRef.current = false;
+      setDropBusy(false);
+    },
+    [setDraft],
+  );
 
   const placeItem = useCallback(
     (anime: CreatorAnime, targetRowId: string, beforeSlug?: string) => {
@@ -580,6 +710,9 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
       title: picked.title,
       cover: picked.cover_image ?? null,
     };
+    // Conserva el título que el usuario puso a ese slug en esta tier list.
+    const renamed = titleOverrides[item.slug];
+    if (renamed) item.title = renamed;
     // Todo lo elegido en el picker queda en el banco local (incluidos los
     // títulos personalizados), para reutilizarlo aunque se coloque en una fila.
     setCustomItems((prev) =>
@@ -685,11 +818,26 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
             </>
           ) : (
             <span>
-              Toca un título y luego una fila para colocarlo. En escritorio también puedes
-              arrastrarlo. Puedes usar anime, películas, juegos o lo que quieras.
+              Toca un título y luego una fila para colocarlo, o arrastra imágenes desde tu equipo
+              directamente a una fila. Puedes usar anime, películas, juegos o lo que quieras.
             </span>
           )}
         </div>
+
+        {dropMessage && (
+          <p
+            role="status"
+            aria-live="polite"
+            className={cn(
+              "rounded-2xl border px-4 py-2.5 text-sm font-semibold",
+              dropMessage.error
+                ? "border-red-400/30 bg-red-500/10 text-red-200"
+                : "border-brand-400/30 bg-brand-500/10 text-brand-100",
+            )}
+          >
+            {dropMessage.text}
+          </p>
+        )}
 
         {/* Filas */}
         <div className="space-y-2.5">
@@ -699,12 +847,15 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
               row={row}
               selection={selection}
               selectedAnime={selectedAnime}
+              dropBusy={dropBusy}
+              onDropFiles={(files) => void addDroppedFiles(files, row.id)}
               onUpdate={(patch) => updateRow(row.id, patch)}
               onRemoveRow={() => removeRow(row.id)}
               onOpenPicker={() => setPickerTarget({ type: "row", rowId: row.id })}
               onPlaceSelected={() => placeSelectedInRow(row.id)}
               onSelectTile={(slug) => toggleSelect({ source: "row", rowId: row.id, slug })}
               onRemoveTile={(slug) => removeFromRow(row.id, slug)}
+              onRenameItem={(item) => setRenaming({ slug: item.slug, title: item.title })}
             />
           ))}
 
@@ -738,7 +889,8 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
                     Banco de títulos
                   </h2>
                   <p className="text-xs text-white/45">
-                    Elige de los presets de anime, busca en el catálogo o sube tu propia imagen.
+                    Elige de los presets de anime, busca en el catálogo o suelta tus propias
+                    imágenes desde tu equipo.
                   </p>
                 </div>
               </div>
@@ -842,7 +994,10 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
             items={bankList}
             selection={selection}
             customSlugs={customSlugs}
+            dropBusy={dropBusy}
+            onDropFiles={(files) => void addDroppedFiles(files)}
             onRemoveCustom={removeCustomItem}
+            onRenameItem={(item) => setRenaming({ slug: item.slug, title: item.title })}
             onSelectBankItem={(slug) => toggleSelect({ source: "bank", slug })}
             onReturnSelected={() => {
               if (selection?.source === "row") {
@@ -881,6 +1036,24 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
         excludeSlugs={pickerExclude}
         title={presetTargetTitle}
       />
+
+      <RenameTitleDialog
+        open={renaming !== null}
+        initialTitle={renaming?.title ?? ""}
+        onClose={() => setRenaming(null)}
+        onSave={(nextTitle) => {
+          if (renaming) renameItem(renaming.slug, nextTitle);
+        }}
+      />
+
+      {dropBusy && (
+        <div className="fixed inset-0 z-[70] grid place-items-center bg-ink-950/50 backdrop-blur-sm">
+          <span className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-ink-900 px-4 py-2 text-xs font-bold text-white/80">
+            <SpinnerIcon className="h-4 w-4 text-brand-300" />
+            Procesando imágenes…
+          </span>
+        </div>
+      )}
     </div>
   );
 }
@@ -893,36 +1066,44 @@ function TierRowView({
   row,
   selection,
   selectedAnime,
+  dropBusy,
+  onDropFiles,
   onUpdate,
   onRemoveRow,
   onOpenPicker,
   onPlaceSelected,
   onSelectTile,
   onRemoveTile,
+  onRenameItem,
 }: {
   row: Row;
   selection: Selection;
   selectedAnime: CreatorAnime | null;
+  dropBusy: boolean;
+  onDropFiles: (files: File[]) => void;
   onUpdate: (patch: Partial<Pick<Row, "label" | "name" | "color">>) => void;
   onRemoveRow: () => void;
   onOpenPicker: () => void;
   onPlaceSelected: () => void;
   onSelectTile: (slug: string) => void;
   onRemoveTile: (slug: string) => void;
+  onRenameItem: (anime: CreatorAnime) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({
     id: `drop:${row.id}`,
     data: { kind: "row", rowId: row.id } satisfies DropData,
   });
+  const fileDrop = useFileDrop({ disabled: dropBusy, onFiles: onDropFiles });
 
   const showDropHint =
     selectedAnime !== null && !(selection?.source === "row" && selection.rowId === row.id);
+  const highlight = isOver || fileDrop.isOver;
 
   return (
     <div
       className={cn(
         "surface rounded-2xl p-2.5 transition sm:p-3",
-        isOver && "border-brand-400/60 ring-1 ring-brand-400/40",
+        highlight && "border-brand-400/60 ring-1 ring-brand-400/40",
       )}
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -988,9 +1169,10 @@ function TierRowView({
       <div
         ref={setNodeRef}
         onClick={onPlaceSelected}
+        {...fileDrop.handlers}
         className={cn(
           "mt-2.5 flex min-h-[84px] flex-wrap content-start items-start gap-2 rounded-xl border border-dashed p-2 transition",
-          isOver
+          highlight
             ? "border-brand-400/60 bg-brand-500/[0.07]"
             : showDropHint
               ? "cursor-pointer border-brand-400/35 bg-brand-500/[0.04] hover:border-brand-300/60 hover:bg-brand-500/[0.08]"
@@ -1021,12 +1203,19 @@ function TierRowView({
             }
             onSelect={() => onSelectTile(item.slug)}
             onRemove={() => onRemoveTile(item.slug)}
+            onRename={() => onRenameItem(item)}
           />
         ))}
 
-        {row.items.length === 0 && !showDropHint && (
+        {fileDrop.isOver && (
+          <span className="pointer-events-none flex min-h-[68px] flex-1 items-center justify-center px-2 text-center text-[11px] font-extrabold uppercase tracking-wide text-brand-100">
+            Suelta las imágenes aquí
+          </span>
+        )}
+
+        {row.items.length === 0 && !showDropHint && !fileDrop.isOver && (
           <span className="flex min-h-[68px] flex-1 items-center justify-center px-2 text-center text-[11px] font-medium text-white/30">
-            Arrastra animes aquí o toca esta fila después de seleccionar uno
+            Arrastra animes o suelta imágenes desde tu equipo; o toca esta fila tras seleccionar uno
           </span>
         )}
       </div>
@@ -1043,7 +1232,10 @@ function BankDropZone({
   items,
   selection,
   customSlugs,
+  dropBusy,
+  onDropFiles,
   onRemoveCustom,
+  onRenameItem,
   onSelectBankItem,
   onReturnSelected,
 }: {
@@ -1051,7 +1243,10 @@ function BankDropZone({
   items: CreatorAnime[];
   selection: Selection;
   customSlugs: Set<string>;
+  dropBusy: boolean;
+  onDropFiles: (files: File[]) => void;
   onRemoveCustom: (slug: string) => void;
+  onRenameItem: (anime: CreatorAnime) => void;
   onSelectBankItem: (slug: string) => void;
   onReturnSelected: () => void;
 }) {
@@ -1059,22 +1254,30 @@ function BankDropZone({
     id: "drop:bank",
     data: { kind: "bank" } satisfies DropData,
   });
+  const fileDrop = useFileDrop({ disabled: dropBusy, onFiles: onDropFiles });
 
   const canReturn = selection?.source === "row";
+  const highlight = isOver || fileDrop.isOver;
 
   return (
     <div
       ref={setNodeRef}
       onClick={canReturn ? onReturnSelected : undefined}
+      {...fileDrop.handlers}
       className={cn(
         "mt-3 rounded-2xl border p-2 transition sm:p-3",
-        isOver
+        highlight
           ? "border-brand-400/60 bg-brand-500/[0.07]"
           : "border-white/[0.06] bg-ink-950/30",
         canReturn && "cursor-pointer border-brand-400/25",
       )}
     >
-      {canReturn && (
+      {fileDrop.isOver && (
+        <p className="mb-2 rounded-lg border border-brand-400/25 bg-brand-500/10 px-3 py-1.5 text-center text-[11px] font-semibold text-brand-100">
+          Suelta para añadir tus imágenes al banco
+        </p>
+      )}
+      {canReturn && !fileDrop.isOver && (
         <p className="mb-2 rounded-lg border border-brand-400/25 bg-brand-500/10 px-3 py-1.5 text-center text-[11px] font-semibold text-brand-100">
           Toca aquí para devolver el anime seleccionado al banco
         </p>
@@ -1112,7 +1315,7 @@ function BankDropZone({
         <p className="px-4 py-8 text-center text-sm text-white/45">
           {bank.tab === "season"
             ? "No hay animes para esa temporada todavía. Prueba con otro año o temporada."
-            : "No hay títulos disponibles en esta lista. Usa «Buscar o agregar» para añadir del catálogo o con tu propia imagen."}
+            : "No hay títulos disponibles en esta lista. Usa «Buscar o agregar» para añadir del catálogo o suelta imágenes desde tu equipo."}
         </p>
       ) : (
         <div className="grid max-h-[380px] grid-cols-4 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-6 sm:gap-2 lg:grid-cols-8">
@@ -1123,6 +1326,7 @@ function BankDropZone({
               selected={selection?.source === "bank" && selection.slug === item.slug}
               onSelect={() => onSelectBankItem(item.slug)}
               onRemove={customSlugs.has(item.slug) ? () => onRemoveCustom(item.slug) : undefined}
+              onRename={() => onRenameItem(item)}
             />
           ))}
         </div>
