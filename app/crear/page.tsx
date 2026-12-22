@@ -8,7 +8,7 @@ import { SITE_NAME, getSiteUrl } from "@/lib/site";
 const PAGE_PATH = "/crear";
 const TITLE = "Creador de Tier Lists y Top 9 de Anime";
 const DESCRIPTION =
-  "Herramientas gratis para fans del anime: crea tu tier list de anime o tu Top 9 en una cuadrícula 3x3 con portadas y descarga la imagen en 1:1 o 9:16 para TikTok, WhatsApp y Facebook. Sin registro.";
+  "Crea tu tier list o tu Top 9 de anime gratis: usa portadas del catálogo o tus propias imágenes, hasta 20 puestos y descarga la imagen en 1:1 o 9:16.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -48,7 +48,7 @@ const TOOLS = [
     icon: LayersIcon,
     accent: "border-brand-400/25 bg-brand-500/10 text-brand-300",
     title: "Creador de Tier Lists de Anime",
-    text: "Clasifica tus animes de S a D, personaliza filas, colores y título, y descarga tu tier list en 1:1 o 9:16.",
+    text: "Clasifica tus animes, películas o juegos de S a D, personaliza filas, colores y título, sube tus propias imágenes y descarga tu tier list en 1:1 o 9:16.",
     cta: "Crear mi Tier List",
   },
   {
@@ -56,7 +56,7 @@ const TOOLS = [
     icon: GridIcon,
     accent: "border-grape-400/25 bg-grape-500/10 text-grape-300",
     title: "Generador de Top 9 de Anime",
-    text: "Elige tus 9 animes favoritos en una cuadrícula 3×3 con portadas y descarga tu Top 9 en 1:1 o 9:16 listo para TikTok, WhatsApp y Facebook.",
+    text: "Elige tus 9 animes favoritos en una cuadrícula 3×3, cambia a Top 5, Top 10 o hasta 20 puestos y sube tus propias imágenes. Descarga tu Top en 1:1 o 9:16 para TikTok, WhatsApp y Facebook.",
     cta: "Crear mi Top 9",
   },
 ];
@@ -115,8 +115,9 @@ export default function CrearHubPage() {
             </h1>
 
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/60 sm:text-base">
-              Elige una herramienta, arma tu ranking con portadas reales del catálogo y descarga la
-              imagen lista para compartir. Todo en tu navegador, sin registro.
+              Elige una herramienta, arma tu ranking con portadas reales del catálogo o con tus
+              propias imágenes y descarga la imagen lista para compartir. Todo en tu navegador,
+              sin registro y guardado solo en tu dispositivo.
             </p>
           </div>
         </div>

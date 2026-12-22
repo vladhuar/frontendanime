@@ -34,9 +34,23 @@ export interface TierListState {
   rows: TierRow[];
 }
 
-export interface Top9State {
+export interface TopNState {
   title: string;
   items: Array<CreatorAnime | null>;
+}
+
+export const TOP_COUNT_MIN = 1;
+export const TOP_COUNT_MAX = 20;
+export const TOP_COUNT_PRESETS = [3, 5, 6, 9, 10, 12, 15, 20] as const;
+
+/** Columnas de la cuadrícula del Top según la cantidad de puestos. */
+export function topGridColumns(count: number): number {
+  const n = Math.max(TOP_COUNT_MIN, Math.min(TOP_COUNT_MAX, Math.floor(count) || 1));
+  if (n <= 1) return 1;
+  if (n <= 4) return 2;
+  if (n <= 9) return 3;
+  if (n <= 16) return 4;
+  return 5;
 }
 
 const WIDTH = 1080;
@@ -135,6 +149,11 @@ function loadOne(cover: string): Promise<HTMLImageElement | null> {
   if (cached) return cached;
 
   const promise = (async () => {
+    // 0) Imágenes locales del usuario (data URL / blob URL): se dibujan directo,
+    // sin proxy ni peticiones de red, así el canvas no queda "tainted".
+    if (cover.startsWith("data:") || cover.startsWith("blob:")) {
+      return loadImage(cover, 8_000);
+    }
     // 1) Directo al CDN de AniList (con CORS): ahorra Worker requests.
     if (isDirectCoverUrl(cover)) {
       const direct = await loadImage(cover, 6_000);
@@ -470,11 +489,11 @@ export async function renderTierList(
 }
 
 // --------------------------------------------------------------------------
-// Top 9 (cuadrícula 3×3)
+// Top N (cuadrícula adaptable de 1 a 20 puestos)
 // --------------------------------------------------------------------------
 
-export async function renderTop9(
-  state: Top9State,
+export async function renderTopN(
+  state: TopNState,
   format: ExportFormat = "square",
 ): Promise<Blob> {
   await waitForFonts();
@@ -490,33 +509,42 @@ export async function renderTop9(
   drawBackground(ctx, width, height);
   const headerBottom = drawHeader(ctx, state.title, width);
 
-  const items = Array.from({ length: 9 }, (_, i) => state.items[i] ?? null);
+  const count = Math.max(
+    TOP_COUNT_MIN,
+    Math.min(TOP_COUNT_MAX, state.items.length || 9),
+  );
+  const items = Array.from({ length: count }, (_, i) => state.items[i] ?? null);
   const coverImages = await loadCovers(items.map((item) => item?.cover));
 
-  const marginX = 56;
-  const gap = 16;
-  const top = headerBottom + 44;
-  const bottom = height - 96;
-
-  const cellW = (width - marginX * 2 - gap * 2) / 3;
-  const cellH = Math.min(
-    (bottom - top - gap * 2) / 3,
-    format === "story" ? cellW * 1.42 : cellW,
-  );
-  const gridHeight = cellH * 3 + gap * 2;
-  const startY = top + Math.max(0, (bottom - top - gridHeight) / 2);
+  const cols = topGridColumns(count);
+  const rows = Math.ceil(count / cols);
+  const marginX = cols >= 5 ? 40 : 56;
+  const gap = cols >= 5 ? 12 : cols === 4 ? 14 : 16;
+  const top = headerBottom + 36;
+  const bottom = height - 92;
+  const availableHeight = Math.max(120, bottom - top);
+  const cellW = (width - marginX * 2 - gap * (cols - 1)) / cols;
+  // Portadas 2:3, limitadas por la altura disponible para que siempre quepan.
+  const maxCellH = Math.max(64, (availableHeight - gap * (rows - 1)) / rows);
+  const cellH = Math.min(cellW * 1.5, maxCellH);
+  const gridHeight = rows * cellH + (rows - 1) * gap;
+  const startY = top + Math.max(0, (availableHeight - gridHeight) / 2);
+  const radius = cols >= 5 ? 14 : 20;
 
   items.forEach((item, index) => {
-    const col = index % 3;
-    const row = Math.floor(index / 3);
-    const x = marginX + col * (cellW + gap);
+    const row = Math.floor(index / cols);
+    const col = index % cols;
+    const rowCount = Math.min(cols, count - row * cols);
+    const rowWidth = rowCount * cellW + (rowCount - 1) * gap;
+    const rowX = marginX + (width - marginX * 2 - rowWidth) / 2;
+    const x = rowX + col * (cellW + gap);
     const y = startY + row * (cellH + gap);
 
     const img = item?.cover ? coverImages.get(item.cover) : undefined;
     if (img) {
-      drawCover(ctx, img, x, y, cellW, cellH, 20);
+      drawCover(ctx, img, x, y, cellW, cellH, radius);
     } else {
-      drawPlaceholder(ctx, x, y, cellW, cellH, 20, index);
+      drawPlaceholder(ctx, x, y, cellW, cellH, radius, index);
     }
   });
 

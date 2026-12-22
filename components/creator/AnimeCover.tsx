@@ -1,4 +1,4 @@
-import { cn, isHttpUrl } from "@/lib/format";
+import { cn, isDisplayableImageUrl } from "@/lib/format";
 
 interface AnimeCoverProps {
   src?: string | null;
@@ -12,7 +12,7 @@ interface AnimeCoverProps {
  * referrerPolicy="no-referrer") y cae a la inicial del título si falta.
  */
 export default function AnimeCover({ src, title, alt = "", className }: AnimeCoverProps) {
-  const url = isHttpUrl(src) ? src : undefined;
+  const url = isDisplayableImageUrl(src) ? (src as string) : undefined;
   if (url) {
     return (
       // eslint-disable-next-line @next/next/no-img-element

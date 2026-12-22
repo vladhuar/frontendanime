@@ -17,9 +17,9 @@ import { SITE_NAME, getSiteUrl } from "@/lib/site";
 const PAGE_PATH = "/top-9";
 const TITLE = "Generador de Top 9 de Anime Online Gratis";
 const DESCRIPTION =
-  "Crea tu Top 9 de anime gratis: elige 9 animes en una cuadrícula 3x3, descarga la imagen en 1:1 o 9:16 y compártela en TikTok, WhatsApp y Facebook.";
+  "Crea tu Top 9, Top 5 o Top 10 de anime gratis: elige portadas o sube tus imágenes, descarga el PNG en 1:1 o 9:16 y compártelo en redes.";
 const FULL_DESCRIPTION =
-  "Crea tu Top 9 de anime online gratis con Animwhere: elige tus 9 animes favoritos en una cuadrícula 3×3 con portadas reales, personaliza el título y descarga la imagen en 1:1 (1080×1080) o 9:16 (1080×1920) lista para compartir en TikTok, WhatsApp, Facebook, X, Telegram y Reddit. Sin registro y sin anuncios dentro de la imagen.";
+  "Crea tu Top 9 de anime online gratis con Animwhere: elige tus animes favoritos en una cuadrícula 3×3 con portadas reales, o cambia a Top 5, Top 10 o hasta 20 puestos y sube tus propias imágenes de anime, películas o juegos. Personaliza el título y descarga la imagen en 1:1 (1080×1080) o 9:16 (1080×1920) lista para compartir en TikTok, WhatsApp, Facebook, X, Telegram y Reddit. Sin registro, sin anuncios dentro de la imagen y todo en tu navegador.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -28,12 +28,15 @@ export const metadata: Metadata = {
     "generador de top 9 anime",
     "top 9 anime",
     "top 9 animes",
+    "top 5 anime",
+    "top 10 anime",
     "mis 9 animes favoritos",
     "cuadrícula 3x3 anime",
     "top 3x3 anime",
     "plantilla top 9 anime",
     "ranking top 9 anime",
     "top 9 anime online",
+    "top anime con imágenes propias",
     "compartir top 9 anime en tiktok",
     "top 9 anime whatsapp",
     "top 9 anime facebook",
@@ -57,23 +60,28 @@ export const metadata: Metadata = {
 
 const BENEFITS = [
   "100% gratis y sin registro",
-  "Cuadrícula 3×3 con 9 portadas",
+  "Top de 1 a 20 puestos: 5, 9, 10…",
+  "Portadas del catálogo o tus propias imágenes",
   "Exporta en 1:1 o 9:16",
-  "Compártelo en TikTok, WhatsApp y Facebook",
+  "Se guarda en tu dispositivo",
 ];
 
 const STEPS = [
   {
-    title: "Ponle título.",
-    text: "Escribe algo como «Mis 9 Animes Favoritos de la Historia» o «Top 9 Anime 2026».",
+    title: "Elige cuántos puestos quieres.",
+    text: "Empieza con el Top 9 clásico o cambia a Top 5, Top 10, Top 15, Top 20 o cualquier cantidad entre 1 y 20. La cuadrícula se adapta automáticamente.",
   },
   {
-    title: "Llena las 9 casillas.",
-    text: "Toca cualquier casilla vacía, busca tu anime por título en español, inglés o romaji y selecciónalo. La portada se recorta automáticamente.",
+    title: "Ponle título.",
+    text: "Escribe algo como «Mis 9 Animes Favoritos de la Historia» o «Top 10 Películas 2026».",
+  },
+  {
+    title: "Llena los puestos.",
+    text: "Toca una casilla vacía, busca tu anime por título en español, inglés o romaji, o abre la pestaña «Imagen propia» para subir una portada desde tu dispositivo y escribir el título que quieras: anime, película, serie, juego o personaje.",
   },
   {
     title: "Cambia lo que quieras.",
-    text: "Toca una portada para reemplazar ese anime o la × para dejar la casilla libre. No se repiten animes en el mismo Top 9.",
+    text: "Toca una portada para reemplazarla o la × para dejar el puesto libre. No se repiten títulos en el mismo ranking. Tus cambios se guardan automáticamente en este dispositivo.",
   },
   {
     title: "Descarga tu imagen.",
@@ -107,15 +115,19 @@ const SHARE_TIPS = [
 const FAQS = [
   {
     q: "¿Qué es un Top 9 de anime?",
-    a: "Es una cuadrícula de 3×3 con tus 9 animes favoritos, también conocida como Top 3x3. Es un formato muy popular en redes para compartir rankings personales de forma visual.",
+    a: "Es una cuadrícula de 3×3 con tus 9 animes favoritos, también conocida como Top 3x3. Es un formato muy popular en redes para compartir rankings personales de forma visual. En Animwhere también puedes cambiar la cantidad y hacer un Top 5, Top 10, Top 15 o Top 20.",
+  },
+  {
+    q: "¿Puedo agregar animes que no aparecen o subir mis propias imágenes?",
+    a: "Sí. En el buscador abre la pestaña «Imagen propia», escribe el título que quieras y elige una imagen desde tu dispositivo. Sirve para animes que no están en el catálogo, próximos estrenos, películas, series, juegos o lo que quieras. La imagen se procesa y guarda solo en tu dispositivo, nunca se sube a un servidor.",
   },
   {
     q: "¿Cómo agrego animes a mi Top 9?",
-    a: "Toca una casilla vacía, escribe el nombre del anime en el buscador y selecciónalo. Toca una portada para reemplazarlo o la × para quitarlo.",
+    a: "Toca una casilla vacía, escribe el nombre del anime en la pestaña «Catálogo de anime» y selecciónalo. También puedes usar la pestaña «Imagen propia». Toca una portada para reemplazarla o la × para quitarla.",
   },
   {
-    q: "¿Puedo cambiar el título y el formato de la imagen?",
-    a: "Sí. Edita el título (por ejemplo, «Mis 9 Animes Favoritos de la Historia») y elige entre 1:1 (1080×1080) para publicaciones y 9:16 (1080×1920) para historias y TikTok antes de descargar el PNG.",
+    q: "¿Puedo cambiar el título, la cantidad de puestos y el formato de la imagen?",
+    a: "Sí. Edita el título (por ejemplo, «Mis 9 Animes Favoritos de la Historia»), elige entre 1 y 20 puestos (con accesos rápidos a 3, 5, 6, 9, 10, 12, 15 y 20) y selecciona 1:1 (1080×1080) para publicaciones o 9:16 (1080×1920) para historias y TikTok antes de descargar el PNG.",
   },
   {
     q: "¿Cómo comparto mi Top 9 en WhatsApp y Facebook?",
@@ -126,8 +138,8 @@ const FAQS = [
     a: "Elige el formato 9:16, pulsa «Descargar Imagen» y usa «Copiar texto para TikTok» para copiar el pie de foto con enlace y hashtags. Después sube la imagen a TikTok y pega el texto al publicar.",
   },
   {
-    q: "¿Necesito registrarme o instalar algo?",
-    a: "No. La imagen se genera directamente en tu navegador con canvas nativo, sin subir tus datos a ningún servidor y con la marca de agua de Animwhere.",
+    q: "¿Necesito registrarme o instalar algo? ¿Dónde se guardan mis datos?",
+    a: "No necesitas registrarte ni instalar nada. La imagen se genera directamente en tu navegador con canvas nativo y tu ranking (incluidas las imágenes que subas) se guarda solo en este dispositivo mediante almacenamiento local del navegador. No se envía nada a nuestros servidores y desaparece si borras los datos del sitio.",
   },
 ];
 
@@ -153,8 +165,10 @@ export default function Top9Page() {
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     featureList: [
-      "Top 9 de animes en cuadrícula 3x3",
+      "Top de 1 a 20 puestos (Top 5, Top 9, Top 10, Top 20…)",
+      "Búsqueda de anime en catálogo o imágenes propias desde el dispositivo",
       "Exportación PNG en 1:1 y 9:16",
+      "Guardado automático local en el navegador",
       "Compartir en TikTok, WhatsApp, Facebook, X, Telegram y Reddit",
     ],
     isPartOf: { "@type": "WebSite", name: SITE_NAME, url: siteUrl },
@@ -182,9 +196,9 @@ export default function Top9Page() {
   const howToLd = {
     "@context": "https://schema.org",
     "@type": "HowTo",
-    name: "Cómo hacer un Top 9 de anime",
+    name: "Cómo hacer un Top de anime (Top 9, Top 5, Top 10 o hasta 20)",
     description:
-      "Arma una cuadrícula de 3x3 con tus 9 animes favoritos y descarga la imagen lista para compartir en TikTok, WhatsApp y Facebook.",
+      "Arma un ranking con tus animes favoritos o tus propias imágenes, elige la cantidad de puestos y descarga la imagen lista para compartir en TikTok, WhatsApp y Facebook.",
     inLanguage: "es",
     totalTime: "PT3M",
     step: STEPS.map((step, index) => ({
@@ -231,14 +245,15 @@ export default function Top9Page() {
             </h1>
 
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/60 sm:text-base">
-              Arma tu <strong className="font-semibold text-white/80">Top 9 de anime</strong> en una
-              cuadrícula 3×3: elige tus{" "}
-              <strong className="font-semibold text-white/80">9 animes favoritos</strong>, cambia el
-              título, descarga la imagen en{" "}
+              Arma tu <strong className="font-semibold text-white/80">Top 9 de anime</strong> o el
+              ranking que quieras (de <strong className="font-semibold text-white/80">1 a 20 puestos</strong>):
+              elige tus favoritos del catálogo o{" "}
+              <strong className="font-semibold text-white/80">sube tus propias imágenes</strong>,
+              cambia el título, descarga la imagen en{" "}
               <strong className="font-semibold text-white/80">1:1</strong> o{" "}
               <strong className="font-semibold text-white/80">9:16</strong> y compártela en{" "}
               <strong className="font-semibold text-white/80">TikTok, WhatsApp y Facebook</strong>.
-              Gratis y desde el navegador.
+              Gratis, desde el navegador y guardado solo en tu dispositivo.
             </p>
 
             <ul className="mt-5 flex flex-wrap gap-2">
@@ -274,11 +289,11 @@ export default function Top9Page() {
                 id="compartir-top-9"
                 className="mt-1.5 font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl"
               >
-                Comparte tu Top 9 en TikTok, WhatsApp y Facebook
+                Comparte tu Top en TikTok, WhatsApp y Facebook
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/55">
-                Reta a tus amigos a armar su propio Top 9: comparte esta página con un texto listo y
-                su descripción, o descarga tu imagen y publícala en tus redes.
+                Reta a tus amigos a armar su propio Top 9 (o Top 5, Top 10…): comparte esta página
+                con un texto listo y su descripción, o descarga tu imagen y publícala en tus redes.
               </p>
               <ShareButtons
                 className="mt-4"
@@ -302,7 +317,7 @@ export default function Top9Page() {
                     <GridIcon className="h-5 w-5" />
                   </span>
                   <h2 className="mt-3 font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-                    Cómo hacer tu Top 9 de animes
+                    Cómo hacer tu Top 9 de animes (o el Top que quieras)
                   </h2>
                   <ol className="mt-4 space-y-3 text-sm leading-relaxed text-white/60">
                     {STEPS.map((step, index) => (
@@ -330,19 +345,21 @@ export default function Top9Page() {
                       Instagram, WhatsApp y Facebook.
                     </p>
                     <p>
-                      En Animwhere puedes armarlo con portadas reales del catálogo de AniList:
-                      reemplaza cualquier casilla, personaliza el título y descarga la imagen en{" "}
+                      En Animwhere puedes armarlo con portadas reales del catálogo de AniList o
+                      con <strong className="font-semibold text-white/80">imágenes propias</strong>{" "}
+                      para animes que no estén, películas, series o juegos. Cambia la cantidad de
+                      puestos (de 1 a 20), personaliza el título y descarga la imagen en{" "}
                       <strong className="font-semibold text-white/80">1:1</strong> para
                       publicaciones o <strong className="font-semibold text-white/80">9:16</strong>{" "}
                       para historias y videos cortos. Todo ocurre en tu navegador, sin cuentas ni
-                      anuncios dentro de la imagen.
+                      anuncios dentro de la imagen, y tu ranking se guarda en tu dispositivo.
                     </p>
                   </div>
                 </div>
 
                 <div className="surface rounded-3xl p-5 sm:p-6">
                   <h2 className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-                    Cómo compartir tu Top 9 en TikTok, WhatsApp y Facebook
+                    Cómo compartir tu Top en TikTok, WhatsApp y Facebook
                   </h2>
                   <ul className="mt-4 space-y-3 text-sm leading-relaxed text-white/60">
                     {SHARE_TIPS.map((tip) => (
@@ -383,8 +400,8 @@ export default function Top9Page() {
                       ¿Quieres ordenar más animes?
                     </span>
                     <span className="mt-0.5 block text-xs leading-relaxed text-white/50">
-                      Prueba el Creador de Tier Lists: filas de S a D editables y banco de animes
-                      populares.
+                      Prueba el Creador de Tier Lists: filas de S a D editables, banco de animes
+                      populares y títulos personalizados con tus propias imágenes.
                     </span>
                   </span>
                   <ArrowRightIcon className="h-4 w-4 shrink-0 text-brand-300 transition group-hover:translate-x-0.5" />

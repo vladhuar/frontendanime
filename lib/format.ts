@@ -33,3 +33,14 @@ export function isHttpUrl(url?: string | null): boolean {
   if (!url) return false;
   return /^https?:\/\//i.test(url);
 }
+
+/** Imagen local del dispositivo del usuario (data URL comprimida o blob URL). */
+export function isLocalImageUrl(url?: string | null): boolean {
+  if (!url) return false;
+  return /^(?:data:image\/[a-z0-9.+-]+;base64,|blob:)/i.test(url);
+}
+
+/** Cualquier imagen mostrable en la UI del creador: remota segura o local. */
+export function isDisplayableImageUrl(url?: string | null): boolean {
+  return isHttpUrl(url) || isLocalImageUrl(url);
+}

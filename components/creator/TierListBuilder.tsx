@@ -14,6 +14,7 @@ import {
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { useCallback, useMemo, useRef, useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 
 import {
   ChevronDownIcon,
@@ -39,6 +40,7 @@ import {
   type ExportFormat,
   type TierRow,
 } from "@/lib/creator-canvas";
+import { usePersistentCreatorState } from "@/lib/creator-storage";
 import { cn } from "@/lib/format";
 import type { AnimePreset } from "@/lib/types";
 
@@ -62,7 +64,8 @@ type DropData =
   | { kind: "tile"; rowId: string; slug: string }
   | { kind: "bank" };
 
-const DEFAULT_TITLE = "Mi Tier List de Anime";
+const DEFAULT_TITLE = "Mi Tier List";
+const STORAGE_KEY = "tier-list-draft-v1";
 
 const ROW_PALETTE = [
   "#ff6b6b",
@@ -85,6 +88,51 @@ function makeDefaultRows(): Row[] {
     { id: "c", label: "C", name: "Regular", color: "#69db7c", items: [] },
     { id: "d", label: "D", name: "Drop (Abandonado)", color: "#748ffc", items: [] },
   ];
+}
+
+interface TierDraft {
+  title: string;
+  rows: Row[];
+  customItems: CreatorAnime[];
+}
+
+function makeDraft(): TierDraft {
+  return { title: DEFAULT_TITLE, rows: makeDefaultRows(), customItems: [] };
+}
+
+function isCreatorAnime(value: unknown): value is CreatorAnime {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Record<string, unknown>;
+  return (
+    typeof item.slug === "string" &&
+    typeof item.title === "string" &&
+    (item.cover === undefined || item.cover === null || typeof item.cover === "string")
+  );
+}
+
+function isTierRow(value: unknown): value is Row {
+  if (!value || typeof value !== "object") return false;
+  const row = value as Record<string, unknown>;
+  return (
+    typeof row.id === "string" &&
+    typeof row.label === "string" &&
+    typeof row.name === "string" &&
+    typeof row.color === "string" &&
+    Array.isArray(row.items) &&
+    row.items.every(isCreatorAnime)
+  );
+}
+
+function isTierDraft(value: unknown): value is TierDraft {
+  if (!value || typeof value !== "object") return false;
+  const draft = value as Record<string, unknown>;
+  return (
+    typeof draft.title === "string" &&
+    Array.isArray(draft.rows) &&
+    draft.rows.every(isTierRow) &&
+    Array.isArray(draft.customItems) &&
+    draft.customItems.every(isCreatorAnime)
+  );
 }
 
 const TABS: Array<{ id: PresetTab; label: string }> = [
@@ -243,9 +291,41 @@ interface TierListBuilderProps {
 }
 
 export default function TierListBuilder({ initialPresets }: TierListBuilderProps) {
-  const [title, setTitle] = useState(DEFAULT_TITLE);
-  const [rows, setRows] = useState<Row[]>(makeDefaultRows);
-  const [customItems, setCustomItems] = useState<CreatorAnime[]>([]);
+  const [draft, setDraft] = usePersistentCreatorState<TierDraft>(
+    STORAGE_KEY,
+    makeDraft,
+    isTierDraft,
+  );
+  const { title, rows, customItems } = draft;
+
+  const setTitle: Dispatch<SetStateAction<string>> = useCallback(
+    (update) => {
+      setDraft((prev) => {
+        const next = typeof update === "function" ? update(prev.title) : update;
+        return next === prev.title ? prev : { ...prev, title: next };
+      });
+    },
+    [setDraft],
+  );
+  const setRows: Dispatch<SetStateAction<Row[]>> = useCallback(
+    (update) => {
+      setDraft((prev) => {
+        const next = typeof update === "function" ? update(prev.rows) : update;
+        return next === prev.rows ? prev : { ...prev, rows: next };
+      });
+    },
+    [setDraft],
+  );
+  const setCustomItems: Dispatch<SetStateAction<CreatorAnime[]>> = useCallback(
+    (update) => {
+      setDraft((prev) => {
+        const next = typeof update === "function" ? update(prev.customItems) : update;
+        return next === prev.customItems ? prev : { ...prev, customItems: next };
+      });
+    },
+    [setDraft],
+  );
+
   const [selection, setSelection] = useState<Selection>(null);
   const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
   const [activeDrag, setActiveDrag] = useState<CreatorAnime | null>(null);
@@ -397,6 +477,7 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
   const resetAll = () => {
     setRows(makeDefaultRows());
     setTitle(DEFAULT_TITLE);
+    setCustomItems([]);
     setSelection(null);
   };
 
@@ -453,12 +534,16 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
       title: picked.title,
       cover: picked.cover_image ?? null,
     };
+    // Todo lo elegido en el picker queda en el banco local (incluidos los
+    // títulos personalizados), para reutilizarlo aunque se coloque en una fila.
+    setCustomItems((prev) =>
+      prev.some((i) => i.slug === item.slug) ? prev : [item, ...prev],
+    );
     const target = pickerTarget;
     if (target?.type === "row") {
       placeItem(item, target.rowId);
       return;
     }
-    setCustomItems((prev) => (prev.some((i) => i.slug === item.slug) ? prev : [item, ...prev]));
     setSelection({ source: "bank", slug: item.slug });
   };
 
@@ -474,7 +559,7 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
   const presetTargetTitle =
     pickerTarget?.type === "row"
       ? `Añadir a «${rows.find((r) => r.id === pickerTarget.rowId)?.label || "fila"}»`
-      : "Buscar anime para el banco";
+      : "Buscar o agregar un título";
 
   return (
     <div className="space-y-5">
@@ -502,7 +587,7 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 maxLength={70}
-                placeholder="Ej: Mi Tier List de Anime 2026"
+                placeholder="Ej: Mi Tier List de Anime, Películas o Videojuegos 2026"
                 className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-white/[0.035] px-3.5 py-2.5 font-display text-lg font-extrabold tracking-tight text-white placeholder:text-white/25 transition focus:border-brand-400/60 focus:bg-white/[0.06] focus:outline-none sm:text-xl"
               />
             </div>
@@ -554,8 +639,8 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
             </>
           ) : (
             <span>
-              Toca un anime y luego una fila para colocarlo. En escritorio también puedes
-              arrastrarlo.
+              Toca un título y luego una fila para colocarlo. En escritorio también puedes
+              arrastrarlo. Puedes usar anime, películas, juegos o lo que quieras.
             </span>
           )}
         </div>
@@ -594,8 +679,8 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
           </div>
         </div>
 
-        {/* Banco de animes */}
-        <section aria-label="Banco de animes" className="surface rounded-3xl p-4 sm:p-5">
+        {/* Banco de títulos */}
+        <section aria-label="Banco de títulos" className="surface rounded-3xl p-4 sm:p-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -603,9 +688,11 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
                   <LayersIcon className="h-4.5 w-4.5" />
                 </span>
                 <div>
-                  <h2 className="font-display text-base font-bold text-white">Banco de animes</h2>
+                  <h2 className="font-display text-base font-bold text-white">
+                    Banco de títulos
+                  </h2>
                   <p className="text-xs text-white/45">
-                    Elige de los presets o busca cualquier anime del catálogo.
+                    Elige de los presets de anime, busca en el catálogo o sube tu propia imagen.
                   </p>
                 </div>
               </div>
@@ -618,7 +705,7 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
                 className="inline-flex items-center gap-2 rounded-xl border border-brand-400/30 bg-brand-500/10 px-3.5 py-2 text-xs font-bold text-brand-100 transition hover:border-brand-300/60 hover:bg-brand-500/20"
               >
                 <SearchIcon className="h-3.5 w-3.5" />
-                Buscar anime
+                Buscar o agregar
               </button>
             </div>
           </div>
@@ -724,7 +811,7 @@ export default function TierListBuilder({ initialPresets }: TierListBuilderProps
       <ExportControls
         render={render}
         fileName={fileName}
-        shareText={`Mira mi tier list de anime: "${title || DEFAULT_TITLE}" — creada en Animwhere`}
+        shareText={`Mira mi tier list: "${title || DEFAULT_TITLE}" — creada en Animwhere`}
         disabled={rows.every((row) => row.items.length === 0)}
       />
 
@@ -962,7 +1049,7 @@ function BankDropZone({
         <p className="px-4 py-8 text-center text-sm text-white/45">
           {bank.tab === "season"
             ? "No hay animes para esa temporada todavía. Prueba con otro año o temporada."
-            : "No hay animes disponibles en esta lista. Usa «Buscar anime» para añadir."}
+            : "No hay títulos disponibles en esta lista. Usa «Buscar o agregar» para añadir del catálogo o con tu propia imagen."}
         </p>
       ) : (
         <div className="grid max-h-[380px] grid-cols-4 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-6 sm:gap-2 lg:grid-cols-8">

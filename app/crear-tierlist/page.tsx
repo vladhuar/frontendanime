@@ -12,7 +12,7 @@ export const revalidate = 3600;
 const PAGE_PATH = "/crear-tierlist";
 const TITLE = "Creador de Tier Lists de Anime Online Gratis";
 const DESCRIPTION =
-  "Crea tu tier list de anime online gratis: ordena tus animes favoritos de S a D, edita filas y colores, y descarga la imagen en 1:1 o 9:16 lista para redes.";
+  "Crea tu tier list online gratis: ordena anime, películas, juegos o lo que quieras, sube tus propias imágenes y descarga el PNG en 1:1 o 9:16.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -26,6 +26,9 @@ export const metadata: Metadata = {
     "mejores animes",
     "tier list maker anime",
     "top animes",
+    "tier list de películas",
+    "tier list de juegos",
+    "hacer tier list con mis imágenes",
   ],
   alternates: { canonical: PAGE_PATH },
   openGraph: {
@@ -46,15 +49,20 @@ export const metadata: Metadata = {
 
 const BENEFITS = [
   "100% gratis y sin registro",
-  "Exporta en 1:1 o 9:16",
-  "Arrastra o toca para ordenar",
+  "Anime, películas, juegos o lo que quieras",
+  "Títulos propios con imagen desde tu dispositivo",
   "Filas, etiquetas y colores editables",
+  "Exporta en 1:1 o 9:16 y se guarda en tu dispositivo",
 ];
 
 const FAQS = [
   {
     q: "¿Cómo hago una tier list de anime?",
     a: "Elige animes del banco de populares, de la temporada o búscalos por nombre. Toca un anime y luego una fila (o arrástralo en computadora) para colocarlo en S, A, B, C, D o en las filas que crees.",
+  },
+  {
+    q: "¿Puedo usar películas, juegos u otros títulos con mis propias imágenes?",
+    a: "Sí. Pulsa «Buscar o agregar», abre la pestaña «Imagen propia», escribe el título y sube una imagen desde tu dispositivo. Sirve para cualquier cosa: películas, series, juegos, personajes o animes que no estén en el catálogo. La imagen se procesa y guarda solo en tu navegador, nunca se sube a un servidor.",
   },
   {
     q: "¿Es gratis y necesito crear una cuenta?",
@@ -65,8 +73,8 @@ const FAQS = [
     a: "Puedes elegir 1:1 (1080×1080) para posts o 9:16 (1080×1920) para historias y reels. La imagen es un PNG con la marca de agua de Animwhere.",
   },
   {
-    q: "¿Puedo personalizar las filas y el título?",
-    a: "Sí. Cambia el título, el nombre y el color de cada fila, añade filas nuevas o elimina las que no uses. También puedes quitar animes de una fila y volver a colocarlos.",
+    q: "¿Puedo personalizar las filas y el título? ¿Se guarda mi tier list?",
+    a: "Sí. Cambia el título, el nombre, la etiqueta y el color de cada fila, añade filas nuevas o elimina las que no uses. Tu tier list, incluidas las imágenes propias, se guarda automáticamente en este dispositivo; si borras los datos del navegador, se pierde.",
   },
 ];
 
@@ -148,11 +156,14 @@ export default async function CrearTierListPage() {
             </h1>
 
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/60 sm:text-base">
-              Arma tu ranking de anime definitivo en segundos. Clasifica tus animes favoritos de{" "}
+              Arma tu ranking definitivo en segundos. Clasifica de{" "}
               <strong className="font-semibold text-white/80">S</strong> a{" "}
-              <strong className="font-semibold text-white/80">D</strong>, personaliza filas, colores
-              y título, y descarga tu tier list en <strong className="font-semibold text-white/80">1:1</strong>{" "}
-              o <strong className="font-semibold text-white/80">9:16</strong> lista para compartir.
+              <strong className="font-semibold text-white/80">D</strong> tus animes favoritos,
+              películas, juegos o lo que quieras, personaliza filas, colores y título, y sube{" "}
+              <strong className="font-semibold text-white/80">tus propias imágenes</strong> desde tu
+              dispositivo. Descarga tu tier list en{" "}
+              <strong className="font-semibold text-white/80">1:1</strong> o{" "}
+              <strong className="font-semibold text-white/80">9:16</strong> lista para compartir.
             </p>
 
             <ul className="mt-5 flex flex-wrap gap-2">
@@ -187,19 +198,20 @@ export default async function CrearTierListPage() {
               </h2>
               <ol className="mt-4 space-y-3 text-sm leading-relaxed text-white/60">
                 <li>
-                  <strong className="font-bold text-white">1. Elige tus animes.</strong> Usa el banco
-                  de populares, la lista de emisión o la temporada, o pulsa «Buscar anime» para
-                  encontrar cualquiera del catálogo.
+                  <strong className="font-bold text-white">1. Elige tus títulos.</strong> Usa el banco
+                  de populares, la lista de emisión o la temporada, pulsa «Buscar o agregar» para
+                  buscar en el catálogo, o abre la pestaña «Imagen propia» para subir tu propia
+                  portada con el título que quieras.
                 </li>
                 <li>
-                  <strong className="font-bold text-white">2. Clasifícalos.</strong> Toca un anime y
+                  <strong className="font-bold text-white">2. Clasifícalos.</strong> Toca un título y
                   luego la fila donde quieras colocarlo (o arrástralo con el mouse en computadora).
-                  Puedes reordenar y mover animes entre filas cuando quieras.
+                  Puedes reordenar y mover títulos entre filas cuando quieras.
                 </li>
                 <li>
                   <strong className="font-bold text-white">3. Personaliza.</strong> Cambia el título,
                   el nombre, la etiqueta y el color de cada fila. Añade filas nuevas o elimina las
-                  que no uses.
+                  que no uses. Todo se guarda automáticamente en tu dispositivo.
                 </li>
                 <li>
                   <strong className="font-bold text-white">4. Descarga y comparte.</strong> Elige
@@ -235,11 +247,11 @@ export default async function CrearTierListPage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-sm font-bold text-white">
-                    ¿Prefieres un Top 9?
+                    ¿Prefieres un Top 5, Top 9 o Top 10?
                   </span>
                   <span className="mt-0.5 block text-xs leading-relaxed text-white/50">
-                    Crea tu Top 9 de animes favoritos en una cuadrícula 3×3 con portadas y
-                    descárgalo también en 1:1 o 9:16.
+                    Crea tu Top de anime (o de lo que quieras) con hasta 20 puestos, portadas del
+                    catálogo o tus propias imágenes, y descárgalo en 1:1 o 9:16.
                   </span>
                 </span>
                 <ArrowRightIcon className="h-4 w-4 shrink-0 text-brand-300 transition group-hover:translate-x-0.5" />
