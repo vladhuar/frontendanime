@@ -153,7 +153,7 @@ export default async function NewsListPage() {
                       fetchPriority={index === 0 ? "high" : "low"}
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      className="absolute inset-0 h-full w-full object-cover transition-[filter] duration-500 ease-out group-hover:brightness-110"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-500/20 via-ink-800 to-grape-600/20">
@@ -162,8 +162,16 @@ export default async function NewsListPage() {
                       </span>
                     </div>
                   )}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-ink-950 to-transparent"
+                  />
                 </div>
                 <div className="relative z-10 flex flex-1 flex-col p-5">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 -top-3 h-3 bg-gradient-to-t from-ink-800 via-ink-800/70 to-transparent"
+                  />
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-white/40">
                     {formatDate(item.published_at)}
                   </p>

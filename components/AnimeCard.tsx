@@ -33,7 +33,7 @@ export default function AnimeCard({ anime, priority = false }: Props) {
             fetchPriority={priority ? "high" : "low"}
             decoding="async"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
+            className="absolute inset-0 h-full w-full object-cover transition-[filter] duration-500 ease-out group-hover:brightness-110"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-ink-700 via-ink-800 to-ink-900 p-4 text-center">
@@ -44,7 +44,8 @@ export default function AnimeCard({ anime, priority = false }: Props) {
           </div>
         )}
 
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/95 via-ink-950/10 to-ink-950/20" />
+        {/* Degradado oscuro: funde la parte inferior de la portada con la card. */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-transparent" />
 
         <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
           {anime.is_airing && (
@@ -66,6 +67,11 @@ export default function AnimeCard({ anime, priority = false }: Props) {
       </div>
 
       <div className="relative z-10 flex flex-1 flex-col gap-2.5 p-3.5">
+        {/* Tapa cualquier pixel residual en la unión imagen-contenido. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -top-3 h-3 bg-gradient-to-t from-ink-850 via-ink-850/70 to-transparent"
+        />
         <h3 className="line-clamp-2 font-display text-[0.95rem] font-bold leading-snug text-white transition-colors group-hover:text-brand-200">
           {anime.title}
         </h3>
