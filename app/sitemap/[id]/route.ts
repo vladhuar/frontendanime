@@ -1,8 +1,7 @@
-import { getNewsSlugs, getSlugs } from "@/lib/api";
+import { getNews, getNewsSlugs, getSlugs } from "@/lib/api";
 import {
   animeEntries,
   coreEntries,
-  latestDate,
   newsEntries,
   parseSitemapDate,
   renderUrlset,
@@ -12,8 +11,12 @@ import {
 import { getSiteUrl } from "@/lib/site";
 
 // Segmentos del sitemap: /sitemap/core.xml, /sitemap/animes.xml y
-// /sitemap/noticias.xml. Datos de la API cacheados 1 hora (next.revalidate).
-export const dynamic = "force-dynamic";
+// /sitemap/noticias.xml.
+//
+// ISR (antes force-dynamic): se genera una vez por hora y se sirve desde la
+// caché en lugar de reconstruirse en cada visita de un bot. Los datos de la
+// API siguen cacheados 1 hora (next.revalidate).
+export const revalidate = 3600;
 
 function isSegment(value: string): value is SitemapSegment {
   return (SITEMAP_SEGMENTS as readonly string[]).includes(value);
@@ -37,12 +40,11 @@ export async function GET(
   } else if (segment === "noticias") {
     entries = newsEntries(base, await getNewsSlugs(3600));
   } else {
-    const [slugs, news] = await Promise.all([getSlugs(3600), getNewsSlugs(3600)]);
-    const latestAnime = latestDate(slugs.map((item) => parseSitemapDate(item.updated_at)));
-    const latestNews = latestDate(
-      news.map((item) => parseSitemapDate(item.updated_at) ?? parseSitemapDate(item.published_at)),
-    );
-    entries = coreEntries(base, latestDate([latestAnime, latestNews]), latestNews);
+    // El core solo necesita una señal de frescura: la última noticia publicada.
+    // Antes se descargaban las ~50k fichas de animes solo para el lastmod.
+    const latestNews = await getNews(1, 3600);
+    const newsDate = parseSitemapDate(latestNews[0]?.published_at);
+    entries = coreEntries(base, newsDate, newsDate);
   }
 
   return new Response(renderUrlset(entries), {

@@ -32,30 +32,6 @@ export function parseSitemapDate(value: string | undefined | null): Date | undef
   return Number.isNaN(parsed.getTime()) ? undefined : parsed;
 }
 
-/** Devuelve la fecha más reciente de la lista (o undefined si no hay fechas válidas). */
-export function latestDate(dates: Array<Date | undefined>): Date | undefined {
-  let latest: Date | undefined;
-  for (const date of dates) {
-    if (!date) continue;
-    if (!latest || date.getTime() > latest.getTime()) latest = date;
-  }
-  return latest;
-}
-
-export function latestIso(values: Array<string | undefined | null>): string | undefined {
-  let latest: { iso: string; time: number } | undefined;
-  for (const value of values) {
-    if (!value) continue;
-    const date = new Date(value);
-    const time = date.getTime();
-    if (Number.isNaN(time)) continue;
-    if (!latest || time > latest.time) {
-      latest = { iso: date.toISOString(), time };
-    }
-  }
-  return latest?.iso;
-}
-
 export function coreEntries(
   base: string,
   latestContent: Date | undefined,
@@ -150,27 +126,20 @@ export function newsEntries(base: string, news: NewsSlugEntry[]): SitemapEntry[]
 }
 
 export function renderUrlset(entries: SitemapEntry[]): string {
-  const urls = entries
-    .map((entry) => {
-      const lines = [
-        "  <url>",
-        `    <loc>${xmlEscape(entry.url)}</loc>`,
-        entry.lastModified
-          ? `    <lastmod>${entry.lastModified.toISOString()}</lastmod>`
-          : null,
-        entry.changeFrequency
-          ? `    <changefreq>${entry.changeFrequency}</changefreq>`
-          : null,
-        typeof entry.priority === "number"
-          ? `    <priority>${entry.priority.toFixed(1)}</priority>`
-          : null,
-        "  </url>",
-      ].filter(Boolean);
-      return lines.join("\n");
-    })
-    .join("\n");
-
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  // Concatenación en una sola pasada: evita arrays intermedios y el
+  // `filter(Boolean)` por entrada del sitemap (hasta 50k URLs).
+  const out: string[] = [
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n',
+  ];
+  for (const entry of entries) {
+    out.push("  <url><loc>", xmlEscape(entry.url), "</loc>");
+    if (entry.lastModified) out.push("<lastmod>", entry.lastModified.toISOString(), "</lastmod>");
+    if (entry.changeFrequency) out.push("<changefreq>", entry.changeFrequency, "</changefreq>");
+    if (typeof entry.priority === "number") out.push("<priority>", entry.priority.toFixed(1), "</priority>");
+    out.push("</url>\n");
+  }
+  out.push("</urlset>\n");
+  return out.join("");
 }
 
 export function renderSitemapIndex(items: SitemapIndexItem[]): string {
@@ -186,19 +155,17 @@ export function renderSitemapIndex(items: SitemapIndexItem[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</sitemapindex>\n`;
 }
 
-export function sitemapIndexItems(
-  base: string,
-  slugs: SlugEntry[],
-  news: NewsSlugEntry[],
-): SitemapIndexItem[] {
-  const animesMod = latestIso(slugs.map((item) => item.updated_at));
-  // Solo las noticias del sitemap (todas las publicadas) afectan al lastmod.
-  const newsMod = latestIso(news.map((item) => item.updated_at || item.published_at));
-  const coreMod = latestIso([animesMod, newsMod]);
-
+/**
+ * Índice fijo de sitemaps: no consulta la API ni calcula lastmod.
+ *
+ * Antes bajaba las ~50k fichas de animes para calcular un `lastmod` y lo hacía
+ * en cada petición; ahora es una constante cacheable (0 CPU) y cada sitemap
+ * hijo lleva su propio `lastmod` por URL.
+ */
+export function sitemapIndexItems(base: string): SitemapIndexItem[] {
   return [
-    { loc: `${base}/sitemap/core.xml`, lastMod: coreMod },
-    { loc: `${base}/sitemap/animes.xml`, lastMod: animesMod },
-    { loc: `${base}/sitemap/noticias.xml`, lastMod: newsMod },
+    { loc: `${base}/sitemap/core.xml` },
+    { loc: `${base}/sitemap/animes.xml` },
+    { loc: `${base}/sitemap/noticias.xml` },
   ];
 }

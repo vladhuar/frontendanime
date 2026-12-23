@@ -113,7 +113,7 @@ export default function AnimeCard({ anime, priority = false }: Props) {
               +{platforms.length - 2}
             </span>
           )}
-          {platforms.length === 0 && (
+          {platforms.length === 0 && anime.platforms && (
             <span className="text-[11px] text-white/35">
               Sin plataformas confirmadas en Latinoamérica
             </span>

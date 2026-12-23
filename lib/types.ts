@@ -20,7 +20,11 @@ export interface AnimeCard {
   release_year?: number;
   is_airing: boolean;
   has_latam_dub: boolean;
-  platforms: PlatformBadge[];
+  /**
+   * Chips de plataformas. Opcional: las tarjetas de "relacionados" viajan sin
+   * plataformas para no gastar 2 consultas ni CPU en el servidor.
+   */
+  platforms?: PlatformBadge[];
 }
 
 export interface PlatformAvailability {

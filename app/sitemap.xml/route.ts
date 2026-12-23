@@ -1,17 +1,16 @@
-import { getNewsSlugs, getSlugs } from "@/lib/api";
 import { renderSitemapIndex, sitemapIndexItems } from "@/lib/sitemap";
 import { getSiteUrl } from "@/lib/site";
 
-// Índice de sitemaps. Los hijos viven en /sitemap/core.xml, /sitemap/animes.xml
-// y /sitemap/noticias.xml (app/sitemap/[id]/route.ts). Se genera en cada
-// petición con los datos de la API cacheados 1 hora: así nunca queda un
-// sitemap vacío si el build no tiene acceso a la API.
-export const dynamic = "force-dynamic";
+// Índice de sitemaps. Los hijos viven en /sitemap/core.xml,
+// /sitemap/animes.xml y /sitemap/noticias.xml (app/sitemap/[id]/route.ts).
+//
+// El índice es una constante: no consulta la API (antes descargaba ~50k fichas
+// solo para calcular un lastmod en cada petición). Cada sitemap hijo lleva su
+// propio `lastmod` por URL y se cachea en el borde.
+export const revalidate = 3600;
 
 export async function GET() {
-  const base = getSiteUrl();
-  const [slugs, news] = await Promise.all([getSlugs(3600), getNewsSlugs(3600)]);
-  const xml = renderSitemapIndex(sitemapIndexItems(base, slugs, news));
+  const xml = renderSitemapIndex(sitemapIndexItems(getSiteUrl()));
 
   return new Response(xml, {
     status: 200,

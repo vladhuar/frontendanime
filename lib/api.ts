@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import type {
   AnimeCard,
   AnimeDetail,
@@ -83,17 +85,48 @@ export async function getPopular(limit = 24, revalidate = 3600): Promise<AnimeCa
   }
 }
 
-export async function getAnimeDetail(
-  slug: string,
-  revalidate = 86400,
-): Promise<AnimeDetail | null> {
+/**
+ * Ficha completa del anime.
+ *
+ * Se memoiza por petición con `cache()`: `generateMetadata` y la página (y
+ * cualquier subcomponente) comparten UNA sola ejecución aunque llamen por
+ * separado. Es la diferencia entre derivar la vista 1 vez o 2-3 veces.
+ */
+const animeDetailCached = cache((slug: string) =>
+  getData<AnimeDetail>(`/animes/${encodeURIComponent(slug)}`, 86400),
+);
+
+export async function getAnimeDetail(slug: string): Promise<AnimeDetail | null> {
   try {
-    return await getData<AnimeDetail>(`/animes/${encodeURIComponent(slug)}`, revalidate);
+    return await animeDetailCached(slug);
   } catch (err) {
     if (err instanceof NotFoundError) {
       return null;
     }
     throw err;
+  }
+}
+
+export interface WarmSlug {
+  slug: string;
+}
+
+/**
+ * Slugs más populares para pre-generar la caché ISR en el build
+ * (`generateStaticParams`). Si el backend aún no expone /animes/warm,
+ * devuelve [] y el build sigue igual que antes (ISR bajo demanda).
+ */
+const warmSlugsCached = cache((limit: number) =>
+  getData<WarmSlug[]>(`/animes/warm?limit=${limit}`, 86400),
+);
+
+export async function getWarmSlugs(limit: number): Promise<WarmSlug[]> {
+  if (limit <= 0) return [];
+  try {
+    return await warmSlugsCached(limit);
+  } catch (err) {
+    console.warn("[warm] no se pudieron obtener los slugs calientes:", err);
+    return [];
   }
 }
 

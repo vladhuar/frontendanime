@@ -3,7 +3,7 @@ import { SITE_NAME, getSiteUrl } from "@/lib/site";
 
 // Feed RSS 2.0 de las últimas noticias. Se renderiza en cada petición con la
 // respuesta de getNews() cacheada 15 minutos: nunca queda un feed vacío si el
-// build no tuvo acceso a la API.
+// build no tuvo acceso a la API (y el coste es mínimo: 30 items).
 export const dynamic = "force-dynamic";
 
 const FEED_TITLE = `${SITE_NAME} — Noticias de anime en Latinoamérica`;

@@ -63,13 +63,19 @@ en **tiempo de build**; el resto se lee en el servidor en tiempo de ejecución.
   `/<clave>.txt`), así que IndexNow funciona sin configurar nada. Si se cambia
   `INDEXNOW_KEY`, hay que publicar el archivo de esa clave en
   `/<INDEXNOW_KEY>.txt` o indicar su URL con `INDEXNOW_KEY_LOCATION`.
+- `ISR_WARM_LIMIT` (opcional, solo build): número de fichas más populares que se
+  pre-generan en el build con `generateStaticParams` y se suben a la caché ISR
+  (R2) antes del deploy. Con `0` (por defecto) todas las fichas se generan bajo
+  demanda. Recomendado `250` en producción (máx. 1000) para que los bots no
+  rendericen las URLs más visitadas. Requiere que `API_URL` esté accesible
+  durante el build.
 
 ## Rutas
 
 | Ruta | Tipo | Descripción |
 |---|---|---|
 | `/` | estática/ISR | Hero, buscador instantáneo con filtros (`CatalogExplorer`) y sección "Cómo funciona" |
-| `/donde-ver/[slug]` | ISR (`revalidate = 86400`) | Ficha del anime, disponibilidad confirmada en Latinoamérica, enlaces oficiales globales, sinopsis (`synopsis_es` o fallback), reporte de doblaje, animes relacionados (enlazado interno), JSON-LD `TVSeries` + `BreadcrumbList` + `ItemList`. `robots: noindex, follow` si la ficha no tiene plataformas/enlaces ni sinopsis |
+| `/donde-ver/[slug]` | ISR (`revalidate = 86400`) | Ficha del anime, disponibilidad confirmada en Latinoamérica, enlaces oficiales globales, sinopsis (`synopsis_es` o fallback), reporte de doblaje, animes relacionados (enlazado interno), JSON-LD `TVSeries` + `BreadcrumbList` + `ItemList`. `robots: noindex, follow` si la ficha no tiene plataformas/enlaces ni sinopsis. La vista se deriva una sola vez por petición (`lib/anime-view.ts`) y los relacionados llegan sin plataformas para no gastar consultas |
 | `/crear` | estática | Hub de herramientas de creación |
 | `/crear-tierlist` | ISR (`revalidate = 3600`) | Creador de Tier Lists con exportación PNG en canvas nativo |
 | `/top-9` | estática | Generador de Top 9 (cuadrícula 3×3) con exportación PNG en canvas nativo y botones para compartir en TikTok, WhatsApp, Facebook, X, Telegram y Reddit |
@@ -83,7 +89,7 @@ en **tiempo de build**; el resto se lee en el servidor en tiempo de ejecución.
 | `/admin` | dinámica | Cola de reportes comunitarios (aprobar/rechazar) |
 | `/admin/animes`, `/admin/animes/[slug]` | dinámicas | Buscador y editor de ficha, `synopsis_es`, disponibilidad LATAM y enlaces globales |
 | `/admin/noticias`, `/admin/noticias/nueva`, `/admin/noticias/[id]` | dinámicas | CRUD de noticias |
-| `/sitemap.xml` | ruta dinámica con datos cacheados 1h (`s-maxage=900`) | Índice de sitemaps (`sitemapindex`) que apunta a los tres hijos (`app/sitemap.xml/route.ts`) |
+| `/sitemap.xml` | ISR (`revalidate = 3600`) | Índice de sitemaps (`sitemapindex`) con los tres hijos. Es una constante: no consulta la API (antes descargaba ~50k fichas solo para el `lastmod`) |
 | `/sitemap/{core,animes,noticias}.xml` | ruta dinámica con datos cacheados 1h (`s-maxage=900`) | Segmentos (`app/sitemap/[id]/route.ts`): `core` (estáticas, legales y `/noticias`), `animes` (solo fichas con plataformas, enlaces o sinopsis; prioridad según datos y `lastmod` real de la ficha/disponibilidad/enlaces) y `noticias` |
 | `/robots.txt` | ISR (revalidación 5m) | `Allow: /`, `Disallow: /api/` y `/admin`, sitemap |
 | `/api/image-proxy` | dinámica | Proxy same-origin de portadas de AniList para el canvas; allowlist de hosts y fallback vía `/api/v1/image-proxy` del backend |
@@ -212,6 +218,7 @@ NEXT_PUBLIC_CONTACT_EMAIL=<tu-correo>
 NEXT_PUBLIC_AD_PROVIDER=none
 API_URL=https://<api>.code.run
 INTERNAL_API_TOKEN=<mismo que el backend>
+ISR_WARM_LIMIT=250
 ```
 
 **Runtime** (Variables and Secrets del Worker; no requieren rebuild pero sí
@@ -239,14 +246,26 @@ runtime; debe coincidir con `NEXT_PUBLIC_SITE_URL`.
 - **Plan Free de Workers**: 100 000 requests/día y 10 ms de CPU por request. Si
   aparece el error `1102` (*Worker exceeded resource limits*), subir a Workers
   Paid ($5/mes); el tamaño del bundle no es problema (~6 MB de 64 MiB).
+- **Caché de borde (imprescindible en el plan Free)**: añadir una **Cache Rule**
+  en Cloudflare para `animwhere.top/donde-ver/*` y `animwhere.top/noticias/*`
+  con *Eligible for cache*, Edge TTL de 30 min, *Serve stale* activado y la
+  clave de caché solo por URL (ignorar cookies). Así las visitas repetidas y los
+  bots se sirven desde el borde **sin invocar el Worker** (0 ms de CPU). Activar
+  también *Tiered Cache* para subir el *hit ratio*.
 - **ISR**: la home revalida cada 5 minutos; `/crear-tierlist` cada hora;
   `/donde-ver/[slug]` y `/noticias*` cada 24 horas (el admin fuerza
-  `revalidatePath` al guardar); `/robots.txt` cada 5 minutos; `/sitemap.xml` y
-  sus segmentos (`/sitemap/core.xml`, `/sitemap/animes.xml`,
-  `/sitemap/noticias.xml`) se generan al vuelo con los datos de la API cacheados
-  1 hora; `/rss.xml` se genera al vuelo con las noticias cacheadas 15 minutos.
+  `revalidatePath` al guardar); `/robots.txt` cada 5 minutos; `/sitemap.xml`
+  cada hora (es una constante sin llamadas a la API) y sus segmentos
+  (`/sitemap/core.xml`, `/sitemap/animes.xml`, `/sitemap/noticias.xml`) se
+  generan al vuelo con los datos de la API cacheados 1 hora; `/rss.xml` se genera
+  al vuelo con las noticias cacheadas 15 minutos. La caché ISR usa R2 con una
+  capa en la Cache API del PoP (`withRegionalCache`, modo `short-lived` de 60 s).
   Las revalidaciones por tiempo se encolan en el Durable Object; los
   `revalidatePath` del admin se registran en D1.
+- **Fichas pre-generadas**: con `ISR_WARM_LIMIT=250`, `opennextjs-cloudflare
+  deploy` sube a R2 las 250 fichas más populares antes del deploy
+  (`populateCache`), de modo que los primeros crawlers no pagan un render. El
+  resto sigue siendo ISR bajo demanda.
 - **IndexNow**: al guardar/eliminar una noticia o actualizar una ficha desde el
   admin se notifica `https://api.indexnow.org/indexnow` con la URL afectada y
   `/noticias` o `/` (sin bloquear el guardado más de 4 s; un fallo solo se

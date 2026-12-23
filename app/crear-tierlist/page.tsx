@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import TierListBuilder from "@/components/creator/TierListBuilder";
+import TierListBuilderClient from "@/components/creator/TierListBuilderClient";
 import { ArrowRightIcon, CheckIcon, GridIcon, LayersIcon, ShieldCheckIcon, SparklesIcon } from "@/components/icons";
 import AdWrapperLayout from "@/components/layout/AdWrapperLayout";
 import { getPresets } from "@/lib/api";
@@ -185,7 +185,7 @@ export default async function CrearTierListPage() {
         <div className="w-full py-8 sm:py-10">
         <div className="mx-auto w-full max-w-5xl">
           {/* Salvaguarda: ningún AdSlot vive dentro de TierListBuilder ni de su canvas de exportación. */}
-          <TierListBuilder initialPresets={presets} />
+          <TierListBuilderClient initialPresets={presets} />
 
           {/* Contenido SEO */}
           <section className="mt-12 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
