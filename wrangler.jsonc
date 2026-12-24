@@ -11,6 +11,9 @@
     // URL canonical en runtime (metadata, sitemap, robots, botones de compartir).
     // Cambiar aquí y en NEXT_PUBLIC_SITE_URL al conectar un dominio propio.
     "SITE_URL": "https://animwhere.top",
+    // Medición temporal de CPU (ver README > Diagnóstico de CPU): "1" emite
+    // líneas [perf] en Cloudflare Observability; "0" las desactiva.
+    "PERF_LOG": "1",
   },
   "assets": {
     "directory": ".open-next/assets",

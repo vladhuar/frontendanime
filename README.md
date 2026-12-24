@@ -66,9 +66,12 @@ en **tiempo de build**; el resto se lee en el servidor en tiempo de ejecución.
 - `ISR_WARM_LIMIT` (opcional, solo build): número de fichas más populares que se
   pre-generan en el build con `generateStaticParams` y se suben a la caché ISR
   (R2) antes del deploy. Con `0` (por defecto) todas las fichas se generan bajo
-  demanda. Recomendado `250` en producción (máx. 1000) para que los bots no
+  demanda. Recomendado `250` en producción (máx. 25 000) para que los bots no
   rendericen las URLs más visitadas. Requiere que `API_URL` esté accesible
   durante el build.
+- `PERF_LOG` (runtime, temporal): `1` emite líneas `[perf]` con los ms de cada
+  bloque de la ficha (fetch, json, derivación, metadata, página) en Cloudflare
+  Observability. Ver «Diagnóstico de CPU» en *Notas operativas*.
 
 ## Rutas
 
@@ -231,6 +234,7 @@ ADMIN_API_TOKEN=<mismo que el backend>
 ADMIN_PASSWORD=<contraseña del panel /admin>
 ADMIN_SESSION_SECRET=<secreto aleatorio largo>
 ADS_TXT_LINE=<opcional; vacío al lanzar sin anuncios>
+PERF_LOG=0
 ```
 
 `INTERNAL_API_TOKEN` y `ADMIN_API_TOKEN` deben coincidir con los del backend.
@@ -251,7 +255,12 @@ runtime; debe coincidir con `NEXT_PUBLIC_SITE_URL`.
   con *Eligible for cache*, Edge TTL de 30 min, *Serve stale* activado y la
   clave de caché solo por URL (ignorar cookies). Así las visitas repetidas y los
   bots se sirven desde el borde **sin invocar el Worker** (0 ms de CPU). Activar
-  también *Tiered Cache* para subir el *hit ratio*.
+  también *Tiered Cache* para subir el *hit ratio*. Verificación:
+  `curl -sI https://animwhere.top/donde-ver/one-piece` debe mostrar
+  `cf-cache-status: HIT` (hoy llega vacío, señal de que la regla no existe y
+  todas las peticiones entran al Worker). No sobreescribir `Cache-Control` en
+  `next.config`: OpenNext ya emite `s-maxage` con el TTL restante del ISR y
+  forzarlo a un valor fijo serviría HTML caducado tras un `revalidatePath`.
 - **ISR**: la home revalida cada 5 minutos; `/crear-tierlist` cada hora;
   `/donde-ver/[slug]` y `/noticias*` cada 24 horas (el admin fuerza
   `revalidatePath` al guardar); `/robots.txt` cada 5 minutos; `/sitemap.xml`
@@ -265,7 +274,20 @@ runtime; debe coincidir con `NEXT_PUBLIC_SITE_URL`.
 - **Fichas pre-generadas**: con `ISR_WARM_LIMIT=250`, `opennextjs-cloudflare
   deploy` sube a R2 las 250 fichas más populares antes del deploy
   (`populateCache`), de modo que los primeros crawlers no pagan un render. El
-  resto sigue siendo ISR bajo demanda.
+  resto sigue siendo ISR bajo demanda. Orientación: `1000` añade ~3-5 min de
+  build (~100 MB en R2); `5000` ~15-20 min (~500 MB); el catálogo completo
+  (~20 900) probablemente excede el timeout de Workers Builds.
+- **Diagnóstico de CPU**: poner `PERF_LOG=1` en `wrangler.jsonc` → `vars` (o en
+  las variables de runtime del Worker) y redeployar. En *Observability → Logs*,
+  filtrar `[perf]`: cada línea es `api.fetch`, `api.json`, `view.data`,
+  `view.derive`, `metadata.view` o `page.view` con su duración en ms. Como
+  `generateMetadata` y la página comparten `getAnimeView` (memoizado con
+  `cache()`): `view.data` solo es distinto de 0 en la primera llamada, y
+  `metadata.view`/`page.view` incluyen la espera de la misma promesa cuando
+  corren en paralelo. `api.fetch` es tiempo de red (no CPU). Si la
+  invocación muere por CPU se pierden las líneas posteriores al último log.
+  Para un perfil por función, `npx wrangler dev` + DevTools CPU profiler.
+  Recordar volver a `PERF_LOG=0` al terminar.
 - **IndexNow**: al guardar/eliminar una noticia o actualizar una ficha desde el
   admin se notifica `https://api.indexnow.org/indexnow` con la URL afectada y
   `/noticias` o `/` (sin bloquear el guardado más de 4 s; un fallo solo se

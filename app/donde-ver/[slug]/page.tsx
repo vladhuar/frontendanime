@@ -18,6 +18,7 @@ import {
 } from "@/components/icons";
 import { getWarmSlugs } from "@/lib/api";
 import { REGION_NAME, getAnimeView } from "@/lib/anime-view";
+import { perf, timer } from "@/lib/perf";
 import { SITE_NAME } from "@/lib/site";
 
 export const revalidate = 86400;
@@ -36,7 +37,7 @@ export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
   const limit = Number(process.env.ISR_WARM_LIMIT ?? 0) || 0;
   if (limit <= 0) return [];
 
-  const slugs = await getWarmSlugs(Math.min(limit, 1000));
+  const slugs = await getWarmSlugs(Math.min(limit, 25_000));
   return slugs.map(({ slug }) => ({ slug }));
 }
 
@@ -46,7 +47,9 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
+  const stop = timer();
   const view = await getAnimeView(slug);
+  perf("metadata.view", stop(), slug);
 
   if (!view) {
     return {
@@ -82,7 +85,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function AnimeDetailPage({ params }: PageProps) {
   const { slug } = await params;
+  const stop = timer();
   const view = await getAnimeView(slug);
+  perf("page.view", stop(), slug);
 
   if (!view) {
     notFound();

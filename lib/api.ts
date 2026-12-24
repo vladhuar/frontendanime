@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import { perf, timer } from "@/lib/perf";
 import type {
   AnimeCard,
   AnimeDetail,
@@ -49,10 +50,12 @@ function internalHeaders(): Record<string, string> {
 
 async function getData<T>(path: string, revalidate: number): Promise<T> {
   const url = `${serverApiUrl()}/api/v1${path}`;
+  const stopFetch = timer();
   const res = await fetch(url, {
     headers: internalHeaders(),
     next: { revalidate },
   });
+  perf("api.fetch", stopFetch(), path);
 
   if (!res.ok) {
     if (res.status === 404) {
@@ -68,7 +71,9 @@ async function getData<T>(path: string, revalidate: number): Promise<T> {
     throw new ApiError(message, res.status);
   }
 
+  const stopJson = timer();
   const body = (await res.json()) as ApiEnvelope<T>;
+  perf("api.json", stopJson(), path);
   return body.data;
 }
 

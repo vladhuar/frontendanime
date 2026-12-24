@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { getAnimeDetail } from "@/lib/api";
 import { formatEpisodes, formatYear, isHttpUrl, statusLabel, truncate } from "@/lib/format";
+import { perf, timer } from "@/lib/perf";
 import { SITE_NAME, getSiteUrl } from "@/lib/site";
 import type { AnimeDetail, PlatformAvailability } from "@/lib/types";
 
@@ -20,9 +21,12 @@ function jsonLd(data: unknown): string {
  * recorría los arrays y construía los JSON-LD por su cuenta.
  */
 export const getAnimeView = cache(async (slug: string) => {
+  const stopData = timer();
   const anime = await getAnimeDetail(slug);
+  perf("view.data", stopData(), slug); // ~0 ms si generateMetadata ya lo resolvió
   if (!anime) return null;
 
+  const stopDerive = timer();
   const platforms = anime.platforms ?? [];
   const related = anime.related ?? [];
   const siteUrl = getSiteUrl();
@@ -128,6 +132,8 @@ export const getAnimeView = cache(async (slug: string) => {
           })),
         }
       : null;
+
+  perf("view.derive", stopDerive(), `${platforms.length}p ${related.length}r`);
 
   return {
     anime: anime as AnimeDetail,
